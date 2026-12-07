@@ -1,0 +1,63 @@
+---
+import Picture from './Picture.astro';
+const { heading: Heading = 'h3' } = Astro.props;
+---
+
+<div class="club-feature">
+  <div class="club-plates" data-plates>
+    <figure data-plate="match">
+      <Picture name="cup" alt="Seven Minerva FC players in yellow bibs at the goal in Tokyo" />
+      <figcaption>
+        23 Nov 2026 · Photo by{' '}
+        <a href="https://www.instagram.com/shiroishi_photo/">@shiroishi_photo</a>
+      </figcaption>
+    </figure>
+    <figure data-plate="crest" class="crest">
+      <img
+        src="/assets/projects/club-crest.svg"
+        alt="Minerva FC’s gold crest"
+        width="160"
+        height="188"
+      />
+      <figcaption>The club crest · Minerva FC brand library</figcaption>
+    </figure>
+    <div class="switcher" hidden>
+      <button data-show="match" aria-pressed="true">
+        Match day
+      </button>
+      <button data-show="crest" aria-pressed="false">
+        Club identity
+      </button>
+    </div>
+  </div>
+  <div class="club-text">
+    <span class="eyebrow">Football / Design / Engineering</span>
+    <Heading>
+      <a href="/projects/minerva-fc">Minerva FC</a>
+    </Heading>
+    <p>
+      Born in Buenos Aires. Playing in Tokyo. I started the club, designed the crest and built our
+      home on the web.
+    </p>
+    <p>Seven of us beat TUJ at the MATCH Tokyo 5-a-side Cup.</p>
+    <a class="textlink" href="/projects/minerva-fc">
+      Inside the club <span>↗</span>
+    </a>
+  </div>
+</div>
+<script>
+  for (const group of document.querySelectorAll('[data-plates]')) {
+    const controls = group.querySelector('.switcher');
+    function show(name) {
+      for (const plate of group.querySelectorAll('[data-plate]'))
+        plate.hidden = plate.dataset.plate !== name;
+      for (const button of controls.querySelectorAll('button'))
+        button.setAttribute('aria-pressed', String(button.dataset.show === name));
+    }
+    controls.hidden = false;
+    show('match');
+    controls.addEventListener('click', (e) => {
+      if (e.target.dataset.show) show(e.target.dataset.show);
+    });
+  }
+</script>

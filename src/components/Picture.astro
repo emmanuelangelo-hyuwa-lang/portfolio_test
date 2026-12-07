@@ -1,0 +1,32 @@
+---
+const images = {
+  website: ['projects/website', 1440, 900, [360, 720, 1200]],
+  arena: ['projects/arena', 1200, 760, [360, 720, 1200]],
+  ancestor: ['projects/ancestor', 1200, 760, [360, 720, 1200]],
+  connect: ['projects/connect', 1200, 760, [360, 720, 1200]],
+  portrait: ['portrait', 709, 945, [360, 709]],
+  club: ['club', 1280, 720, [360, 720, 1280]],
+  cup: ['projects/cup', 2000, 1336, [360, 720, 1440]],
+  forum: ['projects/forum', 1280, 800, [360, 720, 1280]],
+  score: ['music/score', 778, 1100, [360, 720, 778]],
+};
+const { name, alt, sizes = '(max-width: 760px) 92vw, 900px', eager = false } = Astro.props;
+const [file, width, height, widths] = images[name];
+---
+
+<picture>
+  <source
+    type="image/webp"
+    srcset={widths.map((w) => '/assets/' + file + '-' + w + '.webp ' + w + 'w').join(', ')}
+    sizes={sizes}
+  />
+  <img
+    src={'/assets/' + file + '-fallback.jpg'}
+    {width}
+    {height}
+    {alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+  />
+</picture>

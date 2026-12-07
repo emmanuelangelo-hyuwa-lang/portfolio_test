@@ -1,0 +1,86 @@
+---
+import Page from '../layouts/Page.astro';
+import Picture from '../components/Picture.astro';
+import Highlights from '../components/Highlights.astro';
+---
+
+<Page
+  title="About Angelo"
+  description="From Lagos to Tokyo, via science competitions, computer science, physics and a student football club."
+  path="/about.html"
+  section="About"
+>
+  <div class="wrap inner">
+    <p class="eyebrow">About me</p>
+    <div class="bio">
+      <div>
+        <h1>
+          Call me <em>Angelo.</em>
+        </h1>
+        <p class="lede">I’m Emmanuel Kunat Angelo-Hyuwa. I grew up in Lagos and live in Tokyo.</p>
+        <p>
+          I spent a lot of high school doing maths olympiads, physics contests and televised science
+          competitions. These days I build tools for my classmates, play piano and organize football
+          games.
+        </p>
+        <p>
+          I’m a second-year student at Minerva University, double majoring in Computer Science &amp;
+          AI and Physics. My class rotates through San Francisco, Buenos Aires, Tokyo and Berlin.
+        </p>
+        <a class="textlink" href="/experience.html">
+          Experience ↗
+        </a>
+      </div>
+      <Picture
+        name="portrait"
+        alt="Angelo in a green shirt"
+        sizes="(max-width: 680px) 65vw, 300px"
+        eager
+      />
+    </div>
+    <div class="stats">
+      {[
+        [6, 'Software projects with public repos'],
+        [2, 'Majors'],
+        [4, 'Minerva cities'],
+        [3, 'HackerRank certifications'],
+      ].map(([value, label]) => (
+        <div>
+          <strong data-count>{value}</strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+    <div class="band">
+      <h2>
+        Education<em>.</em>
+      </h2>
+      <h3>Minerva University</h3>
+      <p>2025 to 2029 · Computer Science &amp; AI and Physics</p>
+      <h3>The Ambassadors College</h3>
+      <p>2020 to 2024 · Valedictorian, chess club team leader and health prefect.</p>
+    </div>
+    <section class="band">
+      <h2>
+        School <em>highlights.</em>
+      </h2>
+      <Highlights />
+    </section>
+    <section class="band">
+      <h2>
+        Certifications<em>.</em>
+      </h2>
+      <div class="actions">
+        {[
+          ['Software Engineer Intern', '961f6a7d946a'],
+          ['Python (Basic)', 'c1e7f12afd45'],
+          ['Problem Solving', 'd7aab2d339a9'],
+        ].map(([name, id]) => (
+          <a class="textlink" href={'https://www.hackerrank.com/certificates/' + id}>
+            {name} ↗
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Page>

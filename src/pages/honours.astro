@@ -1,0 +1,48 @@
+---
+import Page from '../layouts/Page.astro';
+import groups from '../data/honours.json';
+---
+
+<Page
+  title="Honours"
+  path="/honours.html"
+  description="Science competitions, olympiads, scholarships and exam results from my school years in Nigeria."
+>
+  <div class="wrap inner">
+    <p class="eyebrow">School record / Nigeria</p>
+    <h1>
+      Honours<em>.</em>
+    </h1>
+    <div class="stats">
+      {[
+        ['1550', 'SAT · 800 Math, 750 Reading & Writing'],
+        ['8 A*', 'Cambridge IGCSE'],
+        ['4.13', 'Weighted GPA'],
+        ['343/400', 'JAMB UTME · Top 0.5% nationally'],
+      ].map(([n, label]) => (
+        <div>
+          <strong>{n}</strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+    <div class="record">
+      {groups.map((g) => (
+        <section>
+          <div>
+            <h2>{g.year}</h2>
+            <span class="eyebrow">{g.entries.length} entries</span>
+          </div>
+          <ul>
+            {g.entries.map(([title, note]) => (
+              <li>
+                <h3>{title}</h3>
+                <p>{note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Page>

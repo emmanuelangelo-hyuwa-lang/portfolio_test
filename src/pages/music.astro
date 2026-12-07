@@ -1,0 +1,136 @@
+---
+import { existsSync } from 'node:fs';
+import Page from '../layouts/Page.astro';
+import Picture from '../components/Picture.astro';
+const base = '/assets/music/melody-what-happiness-should-sound-like';
+const performance = existsSync('public' + base + '.mp3'),
+  xml = existsSync('public' + base + '.musicxml');
+---
+
+<Page
+  title="Melody | What happiness should sound like"
+  description="Melody, an original piano piece by Emmanuel Hyuwa. Listen to the preview and read the published score."
+  path="/music"
+  section="Music"
+>
+  <div class="wrap inner">
+    <p class="eyebrow">Music / Solo piano</p>
+    <div class="music-layout">
+      <div>
+        <h1>
+          <em>Melody.</em>
+        </h1>
+        <h2>What happiness should sound like</h2>
+        <p class="lede">
+          I wrote this one for piano. When I tried to put happiness into sound, this is what came
+          out.
+        </p>
+        <section class="player">
+          <p class="eyebrow">{performance ? 'My performance' : 'Audio preview'}</p>
+          <audio
+            controls
+            preload="none"
+            src={performance ? base + '.mp3' : '/assets/music/melody-preview.mp3'}
+            aria-label="Listen to Melody"
+          ></audio>
+          <div class="transport" hidden>
+            <button type="button" data-play>
+              Play
+            </button>
+            <label class="sr" for="seek">
+              Seek in Melody
+            </label>
+            <input id="seek" type="range" min="0" max="100" step=".1" value="0" disabled />
+            <output>0:00</output>
+          </div>
+          <p data-audio-error role="status"></p>
+        </section>
+        {!performance && <p class="detail">My performance recording is still to come.</p>}
+        <div class="actions">
+          <a class="primary" href={base + '.pdf'}>
+            Open the score ↗
+          </a>
+          <a class="textlink" href="/assets/music/melody.mid" download>
+            Original MIDI ↓
+          </a>
+        </div>
+      </div>
+      <figure class="score">
+        <a href={base + '.pdf'} aria-label="Read the full score PDF">
+          <Picture
+            name="score"
+            alt="First and only page of Melody, from Emmanuel Hyuwa’s original piano score"
+            eager
+          />
+        </a>
+        <figcaption>Original score · Piano · 1 page</figcaption>
+      </figure>
+    </div>
+    {xml && (
+      <details id="xml-score" data-src={base + '.musicxml'}>
+        <summary>Read the MusicXML score</summary>
+        <div></div>
+        <p role="status"></p>
+      </details>
+    )}
+  </div>
+  <script>
+    const audio = document.querySelector('audio'),
+      transport = document.querySelector('.transport'),
+      play = document.querySelector('[data-play]'),
+      seek = document.querySelector('#seek'),
+      output = transport.querySelector('output');
+    transport.hidden = false;
+    audio.controls = false;
+    play.addEventListener('click', async () => {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      try {
+        await audio.play();
+      } catch {
+        audio.controls = true;
+        transport.hidden = true;
+        document.querySelector('[data-audio-error]').textContent =
+          'Use the audio controls to play the preview.';
+      }
+    });
+    audio.addEventListener('play', () => (play.textContent = 'Pause'));
+    audio.addEventListener('pause', () => (play.textContent = 'Play'));
+    audio.addEventListener('loadedmetadata', () => {
+      seek.disabled = !Number.isFinite(audio.duration);
+    });
+    function clock(t) {
+      return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    }
+    audio.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      seek.value = String((100 * audio.currentTime) / audio.duration);
+      output.textContent = clock(audio.currentTime);
+      seek.setAttribute(
+        'aria-valuetext',
+        clock(audio.currentTime) + ' of ' + clock(audio.duration),
+      );
+    });
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration))
+        audio.currentTime = (audio.duration * Number(seek.value)) / 100;
+    });
+    const details = document.querySelector('#xml-score');
+    details?.addEventListener('toggle', async () => {
+      if (!details.open || details.dataset.loading) return;
+      details.dataset.loading = 'true';
+      try {
+        const { OpenSheetMusicDisplay } = await import('opensheetmusicdisplay');
+        const score = new OpenSheetMusicDisplay(details.querySelector('div'), { autoResize: true });
+        await score.load(details.dataset.src);
+        score.render();
+      } catch {
+        details.querySelector('[role=status]').textContent =
+          'The interactive score could not load. The full PDF is available above.';
+        delete details.dataset.loading;
+      }
+    });
+  </script>
+</Page>

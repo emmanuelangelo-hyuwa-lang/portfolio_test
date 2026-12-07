@@ -1,0 +1,31 @@
+---
+import Page from '../layouts/Page.astro';
+import ClubFeature from '../components/ClubFeature.astro';
+import ProjectRows from '../components/ProjectRows.astro';
+import projects from '../data/projects.json';
+---
+
+<Page
+  title="Work"
+  description="Software, football, research and the stories behind them."
+  path="/projects.html"
+  section="Work"
+>
+  <div class="wrap inner">
+    <p class="eyebrow">Project index</p>
+    <h1>
+      Selected <em>work.</em>
+    </h1>
+    <ClubFeature heading="h2" />
+    <ProjectRows items={projects.slice(1)} />
+    <section class="band">
+      <h2>
+        On the <em>desk.</em>
+      </h2>
+      <p>
+        There Is A Site For That, a product I co-founded, and c0mpiled, our Law-to-Software Factory
+        hackathon project. Case studies to come.
+      </p>
+    </section>
+  </div>
+</Page>

@@ -1,0 +1,58 @@
+---
+const { slug } = Astro.props;
+const tools = [
+  [
+    'Search messages',
+    'search_messages(query, limit=20)',
+    'Look for a phrase anywhere in my messages.',
+  ],
+  [
+    'Read surrounding messages',
+    'get_message_context(chat, message_id, context=3)',
+    'Read the messages around a match to find out what it referred to.',
+  ],
+  [
+    'Summarize a chat',
+    'summarize_chat(chat, limit=100)',
+    'Pull recent context together for one chat.',
+  ],
+];
+---
+
+{slug === 'telegram-mcp' && (
+  <section class="evidence">
+    <p class="eyebrow">Inside the local server</p>
+    <h2>Three ways into a conversation</h2>
+    {tools.map(([label, signature, description]) => (
+      <details>
+        <summary>{label}</summary>
+        <code>{signature}</code>
+        <p>{description}</p>
+      </details>
+    ))}
+  </section>
+)}
+{slug === 'game-glitch-investigator' && (
+  <div class="evidence fact-pair">
+    <div>
+      <strong>8</strong>
+      <span>Bugs traced and documented</span>
+    </div>
+    <div>
+      <strong>6 / 6</strong>
+      <span>Unit tests passing</span>
+    </div>
+  </div>
+)}
+{slug === 'spam-detection' && (
+  <div class="evidence fact-pair">
+    <div>
+      <strong>30%</strong>
+      <span>Reported improvement in classification accuracy</span>
+    </div>
+    <div>
+      <p class="eyebrow">AIRLAB · 2023</p>
+      <p>Feature selection in a Python and NLTK spam classifier.</p>
+    </div>
+  </div>
+)}

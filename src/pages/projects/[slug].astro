@@ -1,0 +1,120 @@
+---
+import Page from '../../layouts/Page.astro';
+import Picture from '../../components/Picture.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+import TypingChart from '../../components/TypingChart.astro';
+import projects from '../../data/projects.json';
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+const { p, next } = Astro.props;
+const studies = import.meta.glob('../../content/projects/*.md', { eager: true, import: 'Content' });
+const Study = studies['../../content/projects/' + p.slug + '.md'];
+const demos = {
+  'minerva-connect': [
+    'connect',
+    'Minerva Connect landing page explaining how applicants ask, match and connect',
+  ],
+  'tracktest-arena': ['arena', 'TrackTest Arena album quiz with a Start Playing button'],
+  'ancestor-calendar': ['ancestor', 'Ancestor Calendar booking screen'],
+  'this-website': ['website', 'The Field Notes homepage in dark mode'],
+};
+const demo = demos[p.slug];
+---
+
+<Page
+  title={p.name}
+  description={p.intro}
+  path={'/projects/' + p.slug}
+  image={'/assets/social/' + p.slug + '.jpg'}
+  section="Work"
+  article
+>
+  <article class="wrap inner">
+    <a class="back" href="/projects.html">
+      ← All work
+    </a>
+    <div class="case-head">
+      <div>
+        <p class="eyebrow">{p.kind}</p>
+        <h1>
+          {p.name}
+          <em>.</em>
+        </h1>
+        <p class="lede">{p.intro}</p>
+      </div>
+      <aside>
+        <p class="eyebrow">Built with</p>
+        <p>{p.stack}</p>
+        {p.links.slice(0, 2).map(([label, href]) => (
+          <a class="textlink" href={href}>
+            {label} ↗
+          </a>
+        ))}
+      </aside>
+    </div>
+    {p.slug === 'minerva-fc' && (
+      <figure class="case-photo">
+        <Picture
+          name="cup"
+          alt="Minerva FC lined up in yellow bibs at Liverpool FC International Academy Japan"
+        />
+        <figcaption>
+          MATCH Tokyo 5-a-side Cup · 23 Nov 2026 · Photo by{' '}
+          <a href="https://www.instagram.com/shiroishi_photo/">@shiroishi_photo</a>
+        </figcaption>
+      </figure>
+    )}
+    {p.slug === 'forum-customizer' && (
+      <figure class="case-photo">
+        <Picture
+          name="forum"
+          alt="Forum Customizer store screenshot with theme presets, typography and custom header settings"
+        />
+        <figcaption>From the Chrome Web Store listing</figcaption>
+      </figure>
+    )}
+    {p.slug === 'monkeytype-analysis' && <TypingChart />}
+    {demo && (
+      <figure class="case-photo">
+        <Picture name={demo[0]} alt={demo[1]} />
+        <figcaption>{p.name} · Interface view</figcaption>
+      </figure>
+    )}
+    <ProjectEvidence slug={p.slug} />
+    <div class="story">
+      {p.slug === 'minerva-fc' && (
+        <figure class="identity">
+          <img
+            src="/assets/projects/club-crest.svg"
+            width="104"
+            height="122"
+            alt="Gold Minerva FC crest"
+          />
+          <figcaption>
+            Minerva FC
+            <br />
+            Club identity
+          </figcaption>
+        </figure>
+      )}
+      <Study />
+      <div class="actions">
+        {p.links.map(([label, href]) => (
+          <a class="textlink" href={href}>
+            {label} ↗
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="band">
+      <p class="eyebrow">Next project</p>
+      <h2>
+        <a href={'/projects/' + next.slug}>{next.name} ↗</a>
+      </h2>
+    </div>
+  </article>
+</Page>

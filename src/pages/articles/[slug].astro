@@ -1,0 +1,71 @@
+---
+import Page from '../../layouts/Page.astro';
+import { posts } from '../../data/blog.mjs';
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: p.title,
+  datePublished: p.date,
+  mainEntityOfPage: p.url,
+  author: { '@type': 'Person', name: 'Emmanuel Kunat Angelo-Hyuwa', url: 'https://www.hyuwa.dev/' },
+};
+---
+
+<Page
+  title={p.title}
+  path={'/' + p.slug}
+  description={p.summary || p.title}
+  {schema}
+  section="Writing"
+  article
+  blog
+>
+  <article class="wrap inner">
+    <a class="back" href="https://blog.hyuwa.dev/">
+      ← All writing
+    </a>
+    <header class="article-head">
+      <p class="eyebrow">
+        {p.date} · {p.readingMinutes} min read
+      </p>
+      <h1>{p.title}</h1>
+      <p class="lede">{p.summary}</p>
+    </header>
+    <div class="prose" set:html={p.html} />
+    <div class="actions prose">
+      <a class="textlink" href={'/downloads/' + p.slug + '.md'} download>
+        Download Markdown ↓
+      </a>
+      {p.link && (
+        <a class="textlink" href={p.link}>
+          {p.hasFullContent ? 'Original on Substack' : 'Continue on Substack'} ↗
+        </a>
+      )}
+      <button hidden id="share">
+        Share post ↗
+      </button>
+    </div>
+  </article>
+  <script>
+    const btn = document.querySelector('#share');
+    if (navigator.share || navigator.clipboard) {
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const url = document.querySelector('link[rel=canonical]').href;
+        try {
+          if (navigator.share) await navigator.share({ title: document.title, url });
+          else {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = 'Link copied';
+          }
+        } catch {
+          /* User dismissed sharing */
+        }
+      });
+    }
+  </script>
+</Page>

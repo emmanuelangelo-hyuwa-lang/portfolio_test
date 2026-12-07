@@ -1,0 +1,119 @@
+[
+  {
+    "slug": "minerva-fc",
+    "name": "Minerva FC",
+    "kind": "Football club",
+    "subtitle": "Born in Buenos Aires. Playing in Tokyo.",
+    "intro": "I founded a student football club at Minerva, designed its crest and built the site where we keep our matches, squad and photos.",
+    "stack": "Football, brand design, HTML, CSS, JavaScript",
+    "links": [
+      ["Club site", "https://minervafc.hyuwa.dev/"],
+      ["Match report", "https://minervafc.hyuwa.dev/news/5-a-side-cup-win-over-tuj.html"],
+      ["Brand library", "https://minervafc.hyuwa.dev/brand/"],
+      ["Photos and video", "https://minervafc.hyuwa.dev/gallery.html"],
+      ["Instagram", "https://www.instagram.com/_minervafc/"]
+    ]
+  },
+  {
+    "slug": "forum-customizer",
+    "name": "Forum Customizer",
+    "kind": "Chrome extension",
+    "subtitle": "Eight ways to make Forum yours.",
+    "intro": "My Chrome extension gives Minerva students control over the page we use for class. It’s live on the Chrome Web Store.",
+    "stack": "Manifest V3, JavaScript, chrome.storage",
+    "links": [
+      ["Install extension", "/extension"],
+      ["Source", "https://github.com/emmanuelangelo-hyuwa-lang/minerva-forum"]
+    ]
+  },
+  {
+    "slug": "minerva-connect",
+    "name": "Minerva Connect",
+    "kind": "Web application",
+    "subtitle": "Ask someone who goes there.",
+    "intro": "A Q&A platform that matches Minerva applicants with current students by college, country and topic.",
+    "stack": "Vanilla JavaScript, Supabase, PostgreSQL, Realtime",
+    "links": [["Source", "https://github.com/emmanuelangelo-hyuwa-lang/minerva-workstudy"]]
+  },
+  {
+    "slug": "telegram-mcp",
+    "name": "Telegram MCP",
+    "kind": "Local tooling",
+    "subtitle": "Search my chats from my laptop.",
+    "intro": "A local server lets Claude Desktop find context in my own Telegram history.",
+    "stack": "Python, Telethon, MCP",
+    "links": []
+  },
+  {
+    "slug": "ancestor-calendar",
+    "name": "Ancestor Calendar",
+    "kind": "Booking experiment",
+    "subtitle": "Earn your appointment.",
+    "intro": "Pick a date by dropping a peg, solve some maths and wait for an ancestral verdict.",
+    "stack": "Matter.js, vanilla JavaScript, Gemini API",
+    "links": [
+      ["Try the calendar", "https://ancestor-calendar.vercel.app/"],
+      ["Source", "https://github.com/emmanuelangelo-hyuwa-lang/ancestor-calendar"]
+    ]
+  },
+  {
+    "slug": "tracktest-arena",
+    "name": "TrackTest Arena",
+    "kind": "Music game",
+    "subtitle": "How fast can you name that song?",
+    "intro": "A timed music quiz built around real albums, with no account needed to play.",
+    "stack": "React 19, TypeScript, Vite, Supabase, iTunes API",
+    "links": [
+      ["Play the quiz", "https://tracktest-nine.vercel.app/"],
+      ["Source", "https://github.com/emmanuelangelo-hyuwa-lang/tracktest"],
+      ["Original project", "https://github.com/uddy-oz/tracktest"]
+    ]
+  },
+  {
+    "slug": "monkeytype-analysis",
+    "name": "Four Years of Typing Tests (Actually Twenty Months)",
+    "kind": "Statistics",
+    "subtitle": "What 440 tests can tell me.",
+    "intro": "I looked at twenty months of my Monkeytype results, from October 2024 to June 2026.",
+    "stack": "Python, statistics, regression",
+    "links": [
+      ["Read the report", "/assets/projects/typing-report.pdf"],
+      ["Chart data", "/assets/projects/typing-results.csv"]
+    ]
+  },
+  {
+    "slug": "spam-detection",
+    "name": "Spam Detection System",
+    "kind": "NLP research",
+    "subtitle": "Choosing better features.",
+    "intro": "At AIRLAB, University of Lagos, I built an NLP spam classifier and improved accuracy by 30% through iterative feature selection.",
+    "stack": "Python, NLTK",
+    "links": []
+  },
+  {
+    "slug": "game-glitch-investigator",
+    "name": "Game Glitch Investigator",
+    "kind": "Debugging",
+    "subtitle": "Eight bugs, six passing tests.",
+    "intro": "For CodePath AI110, I traced and documented eight bugs in an AI-generated Streamlit game.",
+    "stack": "Python, Streamlit, pytest",
+    "links": [
+      [
+        "Source",
+        "https://github.com/emmanuelangelo-hyuwa-lang/ai110-module1-gameglitchinvestigator"
+      ]
+    ]
+  },
+  {
+    "slug": "this-website",
+    "name": "This website",
+    "kind": "Personal site",
+    "subtitle": "Built by hand, still.",
+    "intro": "My corner of the internet started as six HTML pages, a stylesheet and a small gravity simulation.",
+    "stack": "Astro, HTML, CSS, JavaScript, Canvas",
+    "links": [
+      ["Source", "https://github.com/emmanuelangelo-hyuwa-lang/portfolio_test"],
+      ["Debugging write-up", "https://blog.hyuwa.dev/debugging-is-fun-until-it-isnt"]
+    ]
+  }
+]

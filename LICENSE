@@ -3,7 +3,7 @@
 This repository contains two different kinds of work, under two different
 terms.
 
-## Source code — MIT
+## Source code | MIT
 
 The code (HTML structure, CSS, JavaScript, and the serverless functions in
 `api/`) is released under the MIT License.
@@ -28,14 +28,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Written content and images — All rights reserved
+## Written content and images | All rights reserved
 
 The written content is *not* covered by the MIT License above. This includes:
 
 - blog posts, in `blog/posts.json` and anything published to the blog
 - the biography, project write-ups, and other prose across the site
-- `assets/portrait.jpg` and the other images
-- `resume.pdf`
+- `public/assets/portrait.jpg` and the other images
+- `public/resume.pdf` and original music files
+
+Third-party photographs and fonts retain their respective credits and licenses.
 
 Copyright (c) 2026 Emmanuel Kunat Angelo-Hyuwa. All rights reserved.
 

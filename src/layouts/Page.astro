@@ -1,0 +1,145 @@
+---
+import '../styles/site.css';
+import { blogHost } from '../data/blog.mjs';
+const {
+  title,
+  description,
+  path,
+  section = '',
+  blog = false,
+  image = '/assets/og-pic-general.png',
+  article = false,
+  schema,
+  noindex = false,
+} = Astro.props;
+const mainHost = 'https://www.hyuwa.dev';
+const home = blog ? mainHost : '';
+const url = (blog ? blogHost : mainHost) + path;
+const fullTitle =
+  path === '/' && !blog
+    ? 'Emmanuel Angelo-Hyuwa | Software, physics and football'
+    : title + ' · Emmanuel Angelo-Hyuwa';
+const links = [
+  ['Work', home + '/projects.html'],
+  ['About', home + '/about.html'],
+  ['Writing', blogHost + '/'],
+  ['Music', home + '/music'],
+  ['Contact', home + '/contact.html'],
+];
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': mainHost + '/#person',
+  name: 'Emmanuel Kunat Angelo-Hyuwa',
+  alternateName: 'Angelo',
+  url: mainHost,
+  image: mainHost + '/assets/portrait.jpg',
+  email: 'mailto:kunate0@gmail.com',
+  sameAs: [
+    'https://github.com/emmanuelangelo-hyuwa-lang',
+    'https://www.linkedin.com/in/trailblaizer',
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10110f" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={mainHost + image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={mainHost + image} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Angelo's writing"
+      href={blogHost + '/rss.xml'}
+    />
+    <link rel="preload" href="/assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(schema ?? person).replace(/</g, '\\u003c')}
+    ></script>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('field-theme');
+        if (saved === 'light') document.documentElement.dataset.theme = saved;
+      } catch { /* Storage can be unavailable in private browsing. */ }
+    </script>
+    {import.meta.env.PROD && <script is:inline>
+      (function () {
+        if (!['www.hyuwa.dev', 'blog.hyuwa.dev'].includes(location.hostname)) return;
+        const s = document.createElement('script');
+        s.defer = true;
+        s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        s.dataset.cfBeacon = JSON.stringify({ token: 'fb49bda49f8845ef92b1120f9b3e86cc' });
+        document.head.append(s);
+      })();
+    </script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href={home + '/'} aria-label="E. Angelo-Hyuwa, home">
+        <b>E.</b>
+        <span>Angelo-Hyuwa</span>
+      </a>
+      <nav aria-label="Main navigation">
+        {links.map(([label, href]) => (
+          <a aria-current={section === label ? 'page' : undefined} href={href}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <button class="theme" hidden data-theme-toggle aria-label="Light theme" aria-pressed="false">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4" />
+        </svg>
+      </button>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="wrap foot">
+      <div>
+        <a class="brand" href={home + '/'}>
+          <b>E.</b>
+          <span>Emmanuel Angelo-Hyuwa</span>
+        </a>
+        <small data-alive></small>
+      </div>
+      <nav aria-label="Footer">
+        <a href={home + '/experience.html'}>Experience</a>
+        <a href={home + '/honours.html'}>Honours</a>
+        <a href={home + '/resume.pdf'}>Résumé</a>
+        <a href="mailto:kunate0@gmail.com">Email ↗</a>
+      </nav>
+    </footer>
+    <script src="../scripts/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+---
+import Page from '../layouts/Page.astro';
+import { posts } from '../data/blog.mjs';
+---
+
+<Page
+  title="Writing"
+  description="Angelo’s notes on debugging, chess and the things he builds."
+  path="/"
+  section="Writing"
+  blog
+>
+  <div class="wrap inner">
+    <p class="eyebrow">Angelo’s notebook</p>
+    <h1>
+      Field <em>notes.</em>
+    </h1>
+    <ul class="rows posts">
+      {posts.map((p) => (
+        <li>
+          <a href={p.url}>
+            <span class="rowkind">
+              {p.date} · {p.readingMinutes} min
+            </span>
+            <div>
+              <h2>{p.title}</h2>
+              <p>{p.summary}</p>
+            </div>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="textlink" href="/rss.xml">
+      Subscribe via RSS ↗
+    </a>
+  </div>
+</Page>

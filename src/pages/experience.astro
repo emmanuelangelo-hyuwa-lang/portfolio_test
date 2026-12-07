@@ -1,0 +1,93 @@
+---
+import Page from '../layouts/Page.astro';
+const roles = [
+  [
+    'Minerva FC',
+    'Founder',
+    'Buenos Aires and Tokyo',
+    'I organized the players, designed our crest and built the club site.',
+    '/projects/minerva-fc',
+  ],
+  [
+    'CodePath',
+    'Student, AI110 & Data Structures',
+    '2026 to present',
+    'I’m working through AI engineering and data structures. In AI110 I traced eight bugs in a Streamlit game.',
+    '/projects/game-glitch-investigator',
+  ],
+  [
+    'Tokyo',
+    'Cram school instructor',
+    'High school teaching',
+    'I teach high school students in Tokyo.',
+  ],
+  [
+    'Schoolhouse.world',
+    'Peer tutor, Mathematics & Programming',
+    'Nov 2022 to present',
+    'I tutor maths and programming one-on-one and in groups.',
+  ],
+  [
+    'Rise Above Autism',
+    'Nigerian chapter head & social media manager',
+    'Sep 2024 to present',
+    'My content raised engagement by 40%. I built an online resource hub for neurodivergent people pursuing AI careers.',
+  ],
+  [
+    'AI Accelerator Institute',
+    'Member',
+    'Jun 2024 to present',
+    'I take part in mentorship-led research and discussions about AI.',
+  ],
+  [
+    'AIRLAB, University of Lagos',
+    'Research intern',
+    'Mar to Apr 2023',
+    'I worked on a spam classifier in Python and NLTK. Iterating on the features improved accuracy by 30%.',
+    '/projects/spam-detection',
+  ],
+  [
+    'Nigerian Red Cross Society',
+    'Volunteer',
+    'Mar 2018 to present',
+    'I’ve worked on community relief, education and service projects in Lagos.',
+  ],
+  [
+    'Nigeria',
+    'Televised science competitions',
+    'High school',
+    'I competed on Interswitch SPAK and Cowbellpedia.',
+    '/honours.html',
+  ],
+];
+---
+
+<Page
+  title="Experience"
+  description="Teaching, student leadership, software and research in Lagos and Tokyo."
+  path="/experience.html"
+>
+  <div class="wrap inner">
+    <p class="eyebrow">Experience</p>
+    <h1>
+      Work &amp; <em>service.</em>
+    </h1>
+    <div class="record">
+      {roles.map(([org, role, date, description, link]) => (
+        <section>
+          <span class="eyebrow">{date}</span>
+          <div>
+            <h2>{org}</h2>
+            <h3>{role}</h3>
+            <p>{description}</p>
+            {link && (
+              <a class="textlink" href={link}>
+                Read more ↗
+              </a>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Page>

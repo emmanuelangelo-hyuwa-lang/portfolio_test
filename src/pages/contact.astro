@@ -1,0 +1,43 @@
+---
+import Page from '../layouts/Page.astro';
+const links = [
+  ['Email', 'kunate0@gmail.com', 'mailto:kunate0@gmail.com'],
+  ['GitHub', 'emmanuelangelo-hyuwa-lang', 'https://github.com/emmanuelangelo-hyuwa-lang'],
+  ['LinkedIn', 'trailblaizer', 'https://www.linkedin.com/in/trailblaizer'],
+  ['Writing', 'Blog', 'https://blog.hyuwa.dev/'],
+  ['Newsletter', 'Substack', 'https://emmanuelangelohyuwa.substack.com/'],
+  ['Minerva FC', '@_minervafc', 'https://www.instagram.com/_minervafc/'],
+  ['Experience', 'My résumé', '/resume.pdf'],
+];
+---
+
+<Page
+  title="Contact"
+  description="Get in touch about software engineering internships, research in physics or maths, or a game of football in Tokyo."
+  path="/contact.html"
+  section="Contact"
+>
+  <div class="wrap inner">
+    <p class="eyebrow">
+      <span class="status-dot"></span> Based in Tokyo
+    </p>
+    <h1>
+      Get in <em>touch.</em>
+    </h1>
+    <p class="lede">
+      I’m open to SWE internships and research in physics or maths. Email is the easiest way to
+      reach me.
+    </p>
+    <ul class="rows">
+      {links.map(([label, name, href]) => (
+        <li>
+          <a href={href}>
+            <span class="rowkind">{label}</span>
+            <h2>{name}</h2>
+            <span class="arrow">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Page>

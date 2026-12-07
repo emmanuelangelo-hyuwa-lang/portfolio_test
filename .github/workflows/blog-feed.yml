@@ -27,4 +27,3 @@ jobs:
           git add blog/substack.json
           git commit -m 'Refresh published Substack posts'
           git push
-

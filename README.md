@@ -21,4 +21,3 @@ Use Node 24 and run `npm ci`, `npm run build`, then `npm run preview`. The compl
 ## Verify
 
 Run `npm run lint` and `npm run build`. With the two-port preview running, set `CHROME_PATH` to a Chromium executable and run `node scripts/verify.mjs` and `node scripts/lighthouse.mjs`. Reports and screenshots go to `.artifacts`. The browser matrix covers 375, 768 and 1440 pixels, dark and light rendering, and JavaScript on and off. A real 404 can prevent Lighthouse from assigning scores. The private studio deliberately disallows indexing.
-

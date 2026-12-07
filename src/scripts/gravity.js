@@ -38,6 +38,23 @@ if (ctx) {
     const ax = pointer?.x ?? width * (0.5 + 0.065 * Math.sin(t / 5000));
     const ay = pointer?.y ?? height * (0.5 + 0.045 * Math.cos(t / 4300));
     ctx.fillStyle = getComputedStyle(plate).getPropertyValue('--particle');
+    // Equal and opposite impulses keep the mutual pull of each particle pair balanced.
+    if (step > 0) {
+      for (let i = 0; i < dots.length; i++) {
+        const a = dots[i];
+        for (let j = i + 1; j < dots.length; j++) {
+          const b = dots[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const softened = dx * dx + dy * dy + 400;
+          const impulse = (0.9 * step) / (softened * Math.sqrt(softened));
+          a.vx += dx * impulse;
+          a.vy += dy * impulse;
+          b.vx -= dx * impulse;
+          b.vy -= dy * impulse;
+        }
+      }
+    }
     for (const p of dots) {
       const dx = ax - p.x,
         dy = ay - p.y,
@@ -65,7 +82,7 @@ if (ctx) {
     control.textContent = paused ? 'Play ▷' : 'Pause Ⅱ';
     control.setAttribute(
       'aria-label',
-      paused ? 'Resume gravity simulation' : 'Pause gravity simulation',
+      paused ? 'Play gravity simulation' : 'Pause gravity simulation',
     );
   }
   plate.addEventListener('pointermove', (e) => {

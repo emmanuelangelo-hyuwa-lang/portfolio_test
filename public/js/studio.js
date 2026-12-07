@@ -94,10 +94,10 @@
       return;
     }
     if (known.has(s)) {
-      target.textContent = `Will REPLACE the existing post “${known.get(s)}” at /post.html?slug=${s}`;
+      target.textContent = `Will REPLACE the existing post “${known.get(s)}” at https://blog.hyuwa.dev/${s}`;
       target.dataset.tone = "warn";
     } else {
-      target.textContent = `Will create a new post at /post.html?slug=${s}`;
+      target.textContent = `Will create a new post at https://blog.hyuwa.dev/${s}`;
       target.dataset.tone = "ok";
     }
   }

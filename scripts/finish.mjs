@@ -1,4 +1,4 @@
-import { cp, mkdir, rename, writeFile, readFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, rename, writeFile, readFile } from 'node:fs/promises';
 import { posts, blogHost, aliases } from '../src/data/blog.mjs';
 const projects = JSON.parse(await readFile('src/data/projects.json'));
 const mainHost = 'https://www.hyuwa.dev';
@@ -66,4 +66,24 @@ for (const [old, canonical] of Object.entries(aliases)) {
     )
   )
     throw Error('Add the permanent blog redirect for ' + old + ' to vercel.json');
+}
+
+// Keep cross-host navigation inside a branch preview while retaining production canonicals.
+if (process.env.VERCEL_ENV === 'preview') {
+  for (const file of await readdir('dist', { recursive: true })) {
+    if (!file.endsWith('.html')) continue;
+    const path = 'dist/' + file;
+    const html = await readFile(path, 'utf8');
+    const linked = html.replace(
+      /(<a\b[^>]*?\shref=")https:\/\/(www|blog)\.hyuwa\.dev\/([^"]*)"/g,
+      (match, prefix, host, tail) => {
+        if (host === 'www') return prefix + '/' + tail + '"';
+        if (!tail) return prefix + '/journal.html"';
+        const slug = aliases[tail] ?? tail;
+        if (posts.some((p) => p.slug === slug)) return prefix + '/articles/' + slug + '.html"';
+        return match;
+      },
+    );
+    if (linked !== html) await writeFile(path, linked);
+  }
 }

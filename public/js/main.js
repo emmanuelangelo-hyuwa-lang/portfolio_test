@@ -300,13 +300,13 @@
     if (!e.clipboardData) return;
 
     const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
-    const credit = `\n\n— Emmanuel Angelo-Hyuwa\n${url}`;
+    const credit = `\n\n ·  Emmanuel Angelo-Hyuwa\n${url}`;
 
     // keep the rich-text flavour working as well as plain text
     const wrapper = document.createElement("div");
     wrapper.appendChild(sel.getRangeAt(0).cloneContents());
     const html =
-      `${wrapper.innerHTML}<p>— Emmanuel Angelo-Hyuwa<br>` +
+      `${wrapper.innerHTML}<p> ·  Emmanuel Angelo-Hyuwa<br>` +
       `<a href="${url}">${url}</a></p>`;
 
     e.clipboardData.setData("text/plain", text + credit);

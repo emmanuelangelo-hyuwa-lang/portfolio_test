@@ -24,7 +24,7 @@ const stripCdata = (s) =>
 const ENTITIES = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
   ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’",
-  hellip: "…", mdash: "—", ndash: "–",
+  hellip: "…", mdash: "·", ndash: "–",
 };
 
 function decodeEntities(s) {
@@ -187,7 +187,7 @@ async function fetchFeed(attempt = 1) {
       await new Promise((r) => setTimeout(r, 250 * attempt));
       return fetchFeed(attempt + 1);
     }
-    throw new Error(`${describe(err)} (after ${MAX} attempts)`);
+    throw new Error(`${describe(err)} (after ${MAX} attempts)`, {cause:err});
   }
 }
 

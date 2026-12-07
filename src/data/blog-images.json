@@ -1,0 +1,37 @@
+{
+  "https://substackcdn.com/image/fetch/$s_!kYWx!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F508028af-211a-4d71-98b1-e8d25b5c0afc_6000x4000.jpeg": {
+    "name": "d423a7b62215",
+    "width": 1200,
+    "height": 800,
+    "widths": [400, 800, 1200],
+    "alt": "Wooden chess pieces in a row"
+  },
+  "https://substackcdn.com/image/fetch/$s_!JyKW!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F7d4a7a56-0593-45ae-a63c-2697c5cba020_695x445.jpeg": {
+    "name": "60841de79817",
+    "width": 695,
+    "height": 445,
+    "widths": [400, 695],
+    "alt": "Illustration of two people playing a board game"
+  },
+  "https://substackcdn.com/image/fetch/$s_!7t5t!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6b02e316-c7ba-43ce-8da7-2020df948f79_1600x900.jpeg": {
+    "name": "b9239ff5adfe",
+    "width": 1200,
+    "height": 675,
+    "widths": [400, 800, 1200],
+    "alt": "Chess player thinking over a position at the board"
+  },
+  "https://substackcdn.com/image/fetch/$s_!5pD9!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3cc795fb-6f39-49c3-b469-cb7f1fa53178_800x534.jpeg": {
+    "name": "fabf386f9b8b",
+    "width": 800,
+    "height": 534,
+    "widths": [400, 800],
+    "alt": "Twelve SET cards laid out on a table"
+  },
+  "https://substackcdn.com/image/fetch/$s_!z9pi!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8c5b4f63-1f35-4b94-96e2-b69a9c7e5dc0_3118x2370.png": {
+    "name": "26fdd56985d5",
+    "width": 1200,
+    "height": 912,
+    "widths": [400, 800, 1200],
+    "alt": "The original portfolio homepage with the gravity canvas and portrait"
+  }
+}

@@ -63,11 +63,11 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, key: sessionStorage.getItem(KEY_STORE) || "" }),
     });
-    let data = {};
+    let data;
     try {
       data = await res.json();
     } catch (e) {
-      throw new Error(`Server returned ${res.status} and not JSON. Is /api deployed?`);
+      throw new Error(`Server returned ${res.status} and not JSON. Is /api deployed?`, {cause:e});
     }
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
@@ -264,7 +264,7 @@
   $("#load").addEventListener("click", async () => {
     await refreshKnown();
     if (!known.size) return say("There are no published posts yet.", "warn");
-    const list = [...known.entries()].map(([s, t]) => `  ${s}  —  ${t}`).join("\n");
+    const list = [...known.entries()].map(([s, t]) => `  ${s}   ·   ${t}`).join("\n");
     const wanted = prompt(`Slug of the post to edit:\n\n${list}`, [...known.keys()][0]);
     if (!wanted) return;
     try {

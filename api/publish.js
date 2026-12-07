@@ -70,7 +70,7 @@ async function loadPosts() {
   try {
     parsed = JSON.parse(decoded);
   } catch (e) {
-    throw new Error("posts.json in the repo is not valid JSON");
+    throw new Error("posts.json in the repo is not valid JSON", {cause:e});
   }
   return { posts: Array.isArray(parsed.posts) ? parsed.posts : [], sha: json.sha };
 }
@@ -246,7 +246,7 @@ module.exports = async (req, res) => {
       ok: true,
       slug,
       replacing,
-      url: `/post.html?slug=${encodeURIComponent(slug)}`,
+      url: `https://blog.hyuwa.dev/${encodeURIComponent(slug)}`,
       note: "Vercel is rebuilding. The post is usually live within a minute.",
     });
   } catch (err) {

@@ -1,26 +1,59 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/blog.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "blog.hyuwa.dev"
-        }
-      ],
-      "destination": "https://blog.hyuwa.dev/",
-      "permanent": true
+      "source": "/extension",
+      "destination": "https://chromewebstore.google.com/detail/nmmmmkiaceabknbpfdlalgjhpeimhapf?utm_source=item-share-cb",
+      "permanent": false
     },
     {
       "source": "/post.html",
       "has": [
         {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<legacy>[a-z0-9-]+)"
+        }
+      ],
+      "destination": "https://blog.hyuwa.dev/:legacy",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "https://blog.hyuwa.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "https://blog.hyuwa.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/post.html",
+      "destination": "https://blog.hyuwa.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/the-canvas-that-was-twice-too-big",
+      "has": [
+        {
           "type": "host",
           "value": "blog.hyuwa.dev"
         }
       ],
-      "destination": "https://blog.hyuwa.dev/",
+      "destination": "https://blog.hyuwa.dev/debugging-is-fun-until-it-isnt",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home.html",
+      "destination": "https://www.hyuwa.dev/",
       "permanent": true
     },
     {
@@ -35,16 +68,6 @@
       "permanent": true
     },
     {
-      "source": "/index.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/blog.html",
-      "destination": "https://blog.hyuwa.dev/",
-      "permanent": true
-    },
-    {
       "source": "/p/:slug",
       "destination": "https://blog.hyuwa.dev/:slug",
       "permanent": true
@@ -53,7 +76,17 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "has": [
+        {
+          "type": "host",
+          "value": "blog.hyuwa.dev"
+        }
+      ],
+      "destination": "/sitemaps/blog.xml"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemaps/main.xml"
     },
     {
       "source": "/",
@@ -63,21 +96,29 @@
           "value": "blog.hyuwa.dev"
         }
       ],
-      "destination": "/blog.html"
+      "destination": "/journal.html"
     },
     {
       "source": "/",
       "destination": "/home.html"
     },
     {
-      "source": "/:slug",
+      "source": "/:slug([a-z0-9-]+)",
       "has": [
         {
           "type": "host",
           "value": "blog.hyuwa.dev"
         }
       ],
-      "destination": "/post.html"
+      "destination": "/articles/:slug.html"
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/projects/:slug.html"
+    },
+    {
+      "source": "/music",
+      "destination": "/music.html"
     }
   ]
 }

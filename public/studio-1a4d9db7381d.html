@@ -3,16 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Studio</title>
+    <title>Writing studio · Emmanuel Angelo-Hyuwa</title>
+    <meta name="description" content="Private writing studio for Angelo’s blog."/>
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#050505" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
@@ -23,7 +18,7 @@
     <div class="grain" aria-hidden="true"></div>
 
     <!-- passkey gate. The key is checked by /api/publish on the server, never here. -->
-    <section class="gate glass" id="gate">
+    <main class="gate glass" id="gate">
       <h1>Studio</h1>
       <p>Private. Enter the passkey to write.</p>
       <form id="gate-form" autocomplete="off">
@@ -41,7 +36,7 @@
         <button class="btn btn--primary" type="submit">Unlock</button>
         <p class="studio__status" id="gate-msg" role="status"></p>
       </form>
-    </section>
+    </main>
 
     <main class="studio" id="desk" hidden>
       <div class="studio__head">

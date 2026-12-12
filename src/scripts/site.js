@@ -2,10 +2,15 @@ const root = document.documentElement;
 const toggle = document.querySelector('[data-theme-toggle]');
 if (toggle) {
   toggle.hidden = false;
-  const sync = () => toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+  const sync = () => {
+    toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root)
+      .getPropertyValue('--bg')
+      .trim();
+  };
   sync();
   toggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem('field-theme', root.dataset.theme);
     } catch {

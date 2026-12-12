@@ -5,68 +5,155 @@ import ClubFeature from '../components/ClubFeature.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import Highlights from '../components/Highlights.astro';
 import projects from '../data/projects.json';
-import { posts } from '../data/blog.mjs';
+import { posts, blogHost } from '../data/blog.mjs';
+
+const writing = blogHost + '/';
+const tools = ['Python', 'JavaScript', 'PostgreSQL', 'TypeScript', 'Supabase', 'Canvas', 'NLTK'];
+// Order matters: each link's position around the name comes from its .oN class.
+const orbit = [
+  ['Work', '/projects.html'],
+  ['Minerva FC', '/projects/minerva-fc'],
+  ['Writing', writing],
+  ['Music', '/music'],
+  ['About', '/about.html'],
+  ['GitHub', 'https://github.com/emmanuelangelo-hyuwa-lang'],
+  ['LinkedIn', 'https://www.linkedin.com/in/trailblaizer'],
+  ['Résumé', '/resume.pdf'],
+  ['Say hello', 'mailto:kunate0@gmail.com'],
+];
+const online = [
+  ['GitHub', 'Code, extensions and experiments', 'https://github.com/emmanuelangelo-hyuwa-lang'],
+  ['LinkedIn', 'Work history and the long version', 'https://www.linkedin.com/in/trailblaizer'],
+  ['Substack', 'Essays, also on this site', 'https://emmanuelangelohyuwa.substack.com/'],
+  ['Résumé', 'One page, PDF', '/resume.pdf'],
+  ['Email', 'kunate0@gmail.com', 'mailto:kunate0@gmail.com'],
+];
 ---
 
 <Page
   title="Home"
   path="/"
+  bare
   description="I’m Angelo, a Minerva student in Tokyo. I build software, run Minerva FC and study computer science and physics."
 >
-  <div class="wrap">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow location">
-          <span class="status-dot"></span> Lagos, NG <span class="route-line"></span> Tokyo, JP
-        </p>
-        <h1>
-          Emmanuel
-          <br />
-          <em>Angelo-Hyuwa.</em>
-        </h1>
-        <p class="hero-lead">
-          I build software, study physics and founded Minerva FC, a football club that moves cities
-          with me.
-        </p>
-        <p class="availability">
-          At Minerva University in Tokyo. Open to SWE internships and research in physics or maths.
-        </p>
-        <div class="actions">
-          <a class="primary" href="#work">
-            Explore my work <span>↓</span>
-          </a>
-          <a class="textlink" href="/resume.pdf">
-            Résumé ↗
-          </a>
-        </div>
-      </div>
-      <figure class="hero-plate" id="gravity-plate">
-        <div class="orbit-lines" aria-hidden="true"></div>
-        <canvas id="gravity" aria-hidden="true"></canvas>
-        <div class="photo-print">
-          <Picture
-            name="portrait"
-            alt="Angelo in a green shirt"
-            sizes="(max-width: 700px) 190px, 240px"
-            eager
-          />
-        </div>
-        <figcaption>
-          <span>FIG. 01 / GRAVITY STUDY</span>
-          <button hidden id="pause-gravity" aria-label="Pause gravity simulation">
-            Pause Ⅱ
-          </button>
-        </figcaption>
-      </figure>
-    </section>
-    <div class="ticker" aria-label="Tools I use">
-      <div>
-        {[false, true].map((duplicate) => (
-          <span aria-hidden={duplicate || undefined}>
-            Python · JavaScript · PostgreSQL · TypeScript · Supabase · Canvas · NLTK
+  <section class="cover" id="top" aria-label="Introduction and links">
+    <div class="cover-field" id="gravity-plate" aria-hidden="true">
+      <canvas id="gravity"></canvas>
+    </div>
+    <p class="corner">
+      E. Angelo-Hyuwa <span>Lagos → Tokyo</span>
+    </p>
+    <p class="cover-link">
+      <a href={writing}>writing ↗</a>
+      <button class="theme" hidden data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+        </svg>
+      </button>
+    </p>
+    <h1 class="name">
+      <button type="button" disabled aria-controls="orbit-links" data-name>
+        <strong>Emmanuel</strong>
+        <strong>
+          Angelo-Hyuwa
+          <span class="star" aria-hidden="true">
+            *
           </span>
-        ))}
+        </strong>
+        <span class="hint">click my name</span>
+      </button>
+    </h1>
+    <nav class="orbits" id="orbit-links" aria-label="Find your way around">
+      {orbit.map(([label, href], i) => (
+        <a class={'orbit o' + (i + 1) + (i === orbit.length - 1 ? ' hot' : '')} href={href}>
+          {label}
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </nav>
+    <div class="cover-foot">
+      <a href="#story">
+        a little about me <span aria-hidden="true">↓</span>
+      </a>
+      <button hidden id="pause-gravity" aria-label="Pause gravity and scrolling tools">
+        Pause Ⅱ
+      </button>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="intro" id="story">
+      <div class="intro-top">
+        <div>
+          <p class="eyebrow">* Emmanuel Kunat Angelo-Hyuwa. Call me Angelo.</p>
+          <h2>
+            A little
+            <br />
+            about <em>me.</em>
+          </h2>
+        </div>
+        <div class="intro-bio">
+          <p>
+            I grew up in Lagos and I’m now a second-year at Minerva University, double majoring in
+            Computer Science &amp; AI and Physics. My class rotates through San Francisco, Buenos
+            Aires, Tokyo and Berlin. This semester it’s Tokyo.
+          </p>
+          <p>
+            I build tools for my classmates, like{' '}
+            <a href="/projects/minerva-connect">Minerva Connect</a> and the{' '}
+            <a href="/projects/forum-customizer">Forum Customizer</a> extension. I also founded{' '}
+            <a href="/projects/minerva-fc">Minerva FC</a>, a football club that moves cities with
+            me, and I write <a href="/music">piano music</a>.
+          </p>
+          <p>Open to SWE internships and research in physics or maths.</p>
+        </div>
       </div>
+      <div class="gallery" aria-label="Photos">
+        <figure>
+          <a href="/about.html">
+            <Picture name="portrait" alt="About Angelo" sizes="(max-width: 700px) 46vw, 340px" />
+          </a>
+          <figcaption>Me, mid-semester.</figcaption>
+        </figure>
+        <figure>
+          <a href="/projects/minerva-fc">
+            <Picture
+              name="club"
+              alt="Minerva FC teammates on the pitch"
+              sizes="(max-width: 700px) 92vw, 540px"
+            />
+          </a>
+          <figcaption>Minerva FC. Same club, different cities.</figcaption>
+        </figure>
+        <figure>
+          <a href="/music">
+            <Picture
+              name="score"
+              alt="Listen to Melody and read the score"
+              sizes="(max-width: 700px) 46vw, 400px"
+            />
+          </a>
+          <figcaption>Melody, an original piano piece.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="ticker">
+      {[false, true].map((duplicate) => (
+        <ul aria-label="Tools I use" aria-hidden={duplicate || undefined}>
+          {tools.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+      ))}
     </div>
     <section class="work-band" id="work">
       <div class="section-head">
@@ -80,6 +167,7 @@ import { posts } from '../data/blog.mjs';
       <ClubFeature />
       <ProjectRows items={projects.slice(1, 4)} />
     </section>
+
     <section class="band">
       <div class="section-head">
         <h2>
@@ -91,6 +179,7 @@ import { posts } from '../data/blog.mjs';
       </div>
       <Highlights />
     </section>
+
     <section class="band notebook">
       <div>
         <p class="eyebrow">Latest writing</p>
@@ -114,14 +203,53 @@ import { posts } from '../data/blog.mjs';
         </a>
       </div>
     </section>
-    <section class="band closing">
-      <h2>
-        Get in <em>touch.</em>
+
+    <section class="band online" aria-labelledby="online-title">
+      <h2 id="online-title">
+        Find me <em>online.</em>
       </h2>
-      <a class="textlink" href="mailto:kunate0@gmail.com">
-        kunate0@gmail.com ↗
-      </a>
+      <div class="online-list">
+        {online.map(([name, note, href]) => (
+          <a href={href}>
+            <b>{name}</b>
+            <small>{note}</small>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ))}
+      </div>
+      <div class="online-foot">
+        <a class="textlink" href="/contact.html">
+          All contact details ↗
+        </a>
+        <a class="textlink" href="#top">
+          Back to top ↑
+        </a>
+      </div>
     </section>
   </div>
   <script src="../scripts/gravity.js"></script>
+  <script>
+    const cover = document.querySelector('.cover');
+    const name = cover.querySelector('[data-name]');
+    const links = cover.querySelector('.orbits');
+    function setOpen(open) {
+      cover.classList.toggle('opened', open);
+      name.setAttribute('aria-expanded', String(open));
+      name.querySelector('.hint').textContent = open ? 'click again to close' : 'click my name';
+      links.inert = !open;
+      if (open) document.querySelector('#gravity-plate').dispatchEvent(new Event('burst'));
+    }
+    cover.classList.add('js');
+    name.disabled = false;
+    setOpen(false);
+    name.addEventListener('click', () => setOpen(links.inert));
+    cover.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && cover.classList.contains('opened')) {
+        setOpen(false);
+        name.focus();
+      }
+    });
+  </script>
 </Page>

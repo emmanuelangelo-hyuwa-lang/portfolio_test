@@ -11,6 +11,7 @@ const {
   article = false,
   schema,
   noindex = false,
+  bare = false,
 } = Astro.props;
 const mainHost = 'https://www.hyuwa.dev';
 const home = blog ? mainHost : '';
@@ -47,7 +48,7 @@ const person = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#10110f" />
+    <meta name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -69,7 +70,7 @@ const person = {
       title="Angelo's writing"
       href={blogHost + '/rss.xml'}
     />
-    <link rel="preload" href="/assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <script
       type="application/ld+json"
       set:html={JSON.stringify(schema ?? person).replace(/</g, '\\u003c')}
@@ -77,8 +78,10 @@ const person = {
     <script is:inline>
       try {
         const saved = localStorage.getItem('field-theme');
-        if (saved === 'light') document.documentElement.dataset.theme = saved;
-      } catch { /* Storage can be unavailable in private browsing. */ }
+        if (saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {
+        /* Storage can be unavailable in private browsing. */
+      }
     </script>
     {import.meta.env.PROD && <script is:inline>
       (function () {
@@ -95,33 +98,34 @@ const person = {
     <a class="skip" href="#main">
       Skip to content
     </a>
-    <header class="mast wrap">
-      <a class="brand" href={home + '/'} aria-label="E. Angelo-Hyuwa, home">
-        <b>E.</b>
-        <span>Angelo-Hyuwa</span>
-      </a>
-      <nav aria-label="Main navigation">
-        {links.map(([label, href]) => (
-          <a aria-current={section === label ? 'page' : undefined} href={href}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <button class="theme" hidden data-theme-toggle aria-label="Light theme" aria-pressed="false">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          width="19"
-          height="19"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4" />
-        </svg>
-      </button>
-    </header>
+    {!bare && (
+      <header class="mast wrap">
+        <a class="brand" href={home + '/'} aria-label="E. Angelo-Hyuwa, home">
+          <b>E.</b>
+          <span>Angelo-Hyuwa</span>
+        </a>
+        <nav aria-label="Main navigation">
+          {links.map(([label, href]) => (
+            <a aria-current={section === label ? 'page' : undefined} href={href}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button class="theme" hidden data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+          </svg>
+        </button>
+      </header>
+    )}
     <main id="main" tabindex="-1">
       <slot />
     </main>

@@ -31,6 +31,57 @@ const browser = await chromium.launch({
 });
 let count = 0;
 const issues = [];
+async function checkCover(page, js) {
+  const name = page.locator('[data-name]');
+  const links = page.locator('#orbit-links');
+  if (js) {
+    assert.equal(await links.getAttribute('inert'), '');
+    await name.press('Enter');
+    assert.equal(await name.getAttribute('aria-expanded'), 'true');
+    assert.equal(await links.getAttribute('inert'), null);
+  }
+  assert.equal(await links.getByRole('link').count(), 9);
+  const collisions = await page.locator('.cover').evaluate((cover) => {
+    const controls = [...cover.querySelectorAll('a, button:enabled, .corner, .name strong')];
+    const boxes = controls
+      .filter((node) => node.offsetWidth && !node.matches('[data-name]'))
+      .map((node) => ({ name: node.innerText.trim(), rect: node.getBoundingClientRect() }));
+    const bounds = cover.getBoundingClientRect();
+    const errors = [];
+    for (const [index, { name, rect }] of boxes.entries()) {
+      if (
+        rect.left < bounds.left ||
+        rect.right > bounds.right ||
+        rect.top < bounds.top ||
+        rect.bottom > bounds.bottom
+      )
+        errors.push(name + ' clipped');
+      for (const { name: other, rect: r } of boxes.slice(index + 1)) {
+        if (
+          rect.left < r.right &&
+          rect.right > r.left &&
+          rect.top < r.bottom &&
+          rect.bottom > r.top
+        )
+          errors.push(name + ' overlaps ' + other);
+      }
+    }
+    return errors;
+  });
+  assert.deepEqual(collisions, [], JSON.stringify(page.viewportSize()) + ' JS ' + js);
+  if (js) {
+    await page.keyboard.press('Tab');
+    assert.ok(
+      await links
+        .locator('a')
+        .first()
+        .evaluate((el) => el.matches(':focus')),
+    );
+    await page.keyboard.press('Escape');
+    assert.ok(await name.evaluate((el) => el.matches(':focus')));
+    assert.equal(await name.getAttribute('aria-expanded'), 'false');
+  }
+}
 try {
   for (const width of [375, 768, 1440])
     for (const theme of ['dark', 'light'])
@@ -62,22 +113,60 @@ try {
               ]);
             if (url.startsWith(blog) && url !== blog + '/')
               assert.ok((await page.locator('.prose').first().innerText()).length > 300);
-            if (js && theme === 'dark' && [375, 1440].includes(width) && url === main + '/')
+            if (js && theme === 'light' && [375, 1440].includes(width) && url === main + '/')
               await page.screenshot({ path: directory + '/home-' + width + '.png' });
+            if (url === main + '/') await checkCover(page, js);
           }
           count++;
         }
         await context.close();
       }
+  for (const js of [true, false]) {
+    const cover = await browser.newPage({ javaScriptEnabled: js, reducedMotion: 'reduce' });
+    await cover.goto(main);
+    await cover.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [320, 568],
+      [667, 375],
+      [768, 560],
+      [920, 640],
+      [1366, 768],
+    ]) {
+      await cover.setViewportSize({ width, height });
+      await checkCover(cover, js);
+    }
+    await cover.close();
+  }
   const page = await browser.newPage();
   await page.goto(main);
   await page.locator('[data-theme-toggle]').click();
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.reload();
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.locator('[data-name]').click();
+  assert.equal(await page.locator('[data-name]').getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Tab');
+  assert.ok(
+    await page
+      .locator('.orbit')
+      .first()
+      .evaluate((el) => el.matches(':focus')),
+  );
+  await page.locator('#orbit-links').getByRole('link', { name: 'Writing' }).click();
+  assert.equal(page.url(), blog + '/');
+  await page.locator('.posts a').first().click();
+  assert.equal(page.url(), blog + '/' + posts[0].slug);
+  await page.locator('header .brand').click();
+  assert.equal(page.url(), main + '/');
   await page.getByRole('button', { name: 'Club identity' }).click();
   assert.ok(await page.locator('[data-plate=crest]').isVisible());
+  assert.equal(
+    await page.getByRole('list', { name: 'Tools I use' }).getByRole('listitem').count(),
+    7,
+  );
+  assert.equal(await page.locator('.ticker.scrolling').count(), 1);
   await page.locator('#pause-gravity').click();
+  assert.equal(await page.locator('.ticker.scrolling').count(), 0);
   assert.match(await page.locator('#pause-gravity').textContent(), /Play/);
   await page.goto(main + '/music');
   await page.locator('[data-play]').focus();

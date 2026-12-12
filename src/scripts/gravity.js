@@ -79,18 +79,32 @@ if (ctx) {
     cancelAnimationFrame(raf);
     previous = 0;
     if (!paused && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    document.querySelector('.ticker').classList.toggle('scrolling', !paused);
     control.textContent = paused ? 'Play ▷' : 'Pause Ⅱ';
     control.setAttribute(
       'aria-label',
-      paused ? 'Play gravity simulation' : 'Pause gravity simulation',
+      paused ? 'Play gravity and scrolling tools' : 'Pause gravity and scrolling tools',
     );
   }
-  plate.addEventListener('pointermove', (e) => {
+  // The field sits behind the page content, so listen on its container.
+  const area = plate.parentElement;
+  area.addEventListener('pointermove', (e) => {
     const r = plate.getBoundingClientRect();
     pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
   });
-  plate.addEventListener('pointerleave', () => {
+  area.addEventListener('pointerleave', () => {
     pointer = null;
+  });
+  // Opening the name menu kicks every particle outward, then gravity pulls them back.
+  plate.addEventListener('burst', () => {
+    if (paused) return;
+    for (const p of dots) {
+      const dx = p.x - width / 2,
+        dy = p.y - height / 2,
+        d = Math.hypot(dx, dy) || 1;
+      p.vx += (dx / d) * 2.4;
+      p.vy += (dy / d) * 2.4;
+    }
   });
   control.hidden = false;
   control.addEventListener('click', () => {
@@ -102,6 +116,9 @@ if (ctx) {
     sync();
   });
   document.addEventListener('visibilitychange', sync);
+  new MutationObserver(() => {
+    if (paused) paint(0, 0);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new ResizeObserver(fit).observe(plate);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

@@ -1,18 +1,7 @@
-import {
-  group,
-  box,
-  cylinder,
-  ring,
-  pi,
-  print,
-  paint,
-  batch,
-  tube,
-  sphere,
-  star,
-  mesh,
-} from './forms.js';
-import { TorusGeometry, PlaneGeometry, MeshBasicMaterial, DoubleSide } from 'three';
+import { notebook } from './notebook.js';
+import { arcade } from './arcade.js';
+import { group, box, cylinder, ring, pi, print, batch, tube, sphere, star, mesh } from './forms.js';
+import { TorusGeometry, MathUtils } from 'three';
 import { football, image } from '../studio/objects.js';
 
 const ink = '#191735',
@@ -43,7 +32,7 @@ function cosmos(world) {
   batch(orbit);
   batch(sunshine);
   batch(world);
-  return (t) => {
+  return ({ t }) => {
     planet.rotation.set(0.32 + 0.18 * Math.sin(t), 0, 0.51);
     orbit.rotation.set(
       0.23 + 0.08 * Math.cos(0.68 * t),
@@ -56,46 +45,13 @@ function cosmos(world) {
 }
 
 function computer(world) {
-  const crt = group(world, 0, -0.64, 0);
+  const crt = group(world, 0, 0.316, 0);
   box(crt, '#5b40bf', 0, 0, -0.226, 3.71, 2.45, 1.76, 0.33);
   box(crt, '#a197ff', 0, 0, 0.485, 3.79, 2.53, 0.761, 0.246);
   box(crt, ink, -0.26, 0.04, 0.857, 2.898, 2.11, 0.113, 0.134);
   box(crt, '#302b52', -0.26, 0.04, 0.926, 2.779, 2.004, 0.092, 0.119);
-  const texture = paint(820, 567, (c) => {
-    c.fillStyle = '#181837';
-    c.fillRect(0, 0, 820, 567);
-    for (let j = 0; j < 3; j++) {
-      c.beginPath();
-      c.arc(60 + j * 37, 58, 11, 0, 2 * pi);
-      c.fillStyle = [melon, gold, mint][j];
-      c.fill();
-    }
-    c.font = '25px monospace';
-    c.fillStyle = '#b3a7eb';
-    c.fillText('~/angelo/connect', 457, 66);
-    c.fillStyle = '#434367';
-    c.fillRect(0, 97, 820, 3);
-    c.font = 'bold 50px monospace';
-    const lines = [
-      'function connect() {',
-      '  const who = "you";',
-      '  return "Hello, " + who;',
-      '}',
-      '> connect()',
-      '  Hello, you',
-    ];
-    lines.forEach((text, i) => {
-      c.fillStyle = ['#d3a8ff', '#ffdfa3', '#ffead9', '#d3a8ff', '#b9acf5', '#79f8b7'][i];
-      c.fillText(text, 43, 170 + i * 68);
-    });
-    c.fillStyle = mint;
-    c.fillRect(421, 475, 24, 43);
-    for (let i = 0; i < 567; i += 6) {
-      c.fillStyle = '#00000025';
-      c.fillRect(0, i, 820, 2);
-    }
-  });
-  print(crt, texture, -0.26, 0.04, 0.975, 2.653, 1.867);
+  const { tex, draw } = arcade();
+  print(crt, tex, -0.26, 0.04, 0.975, 2.653, 1.867);
   for (let j = 0; j < 2; j++) {
     const dial = group(crt, 1.454, 0.68 - j * 0.524, 0.89);
     cylinder(dial, j ? ivory : gold, 0, 0, 0, 0.199, 0.172).rotation.x = pi / 2;
@@ -140,15 +96,18 @@ function computer(world) {
         0.052,
       ).rotation.z = s * n * 0.83;
   }
+  batch(board);
   batch(crt);
   batch(world);
-  return (t) => {
-    crt.rotation.x = 0.099 + 0.041 * Math.sin(t);
+  return (state) => {
+    draw(state);
+    crt.rotation.x = (0.153 + 0.029 * Math.sin(state.t)) * state.settled;
+    board.position.y = -1.264 - Math.max(0, 1 - state.action / 0.22) * 0.179;
   };
 }
 
 function score(world) {
-  const keys = group(world, 0, -1.23, 0);
+  const keys = group(world);
   // Compress the piece's note range into the 29 travelling keys.
   const intervals = JSON.parse(document.querySelector('#melody').dataset.notes);
   const movement = [];
@@ -189,7 +148,7 @@ function score(world) {
     batch(note);
     return note;
   });
-  return (t, phase, playing, ms) => {
+  return ({ t, phase, playing, ms, wide, action }) => {
     const clock = playing ? ms * 0.005 : t * 1.35;
     const sounding = new Set();
     if (playing)
@@ -199,29 +158,37 @@ function score(world) {
     for (const { key, i, material } of movement) {
       const down = sounding.has(i);
       material.emissiveIntensity = down ? 0.87 : 0;
-      const a = phase * 3 + 0.189 * i + clock * 0.29;
-      const y = 0.429 * Math.sin(a) + 0.006 * i * i;
+      const a = phase * 5 + 0.192 * i + clock * 0.23;
+      const pulse = Math.max(0, 1 - Math.abs(action * 19 - Math.abs(i)) * 0.25);
+      const w = Math.max(1, wide / 7.68);
+      key.scale.set(w, 1.43, 1.36);
       key.position.set(
-        i * 0.227,
-        y + 0.048 * Math.sin(i + clock * 3) - (down ? 0.114 : 0),
-        1.28 * Math.cos(a) - 0.79,
+        i * 0.245 * w,
+        0.284 * Math.sin(a) + 0.005 * i * i - (down ? 0.13 : 0) + pulse * 0.475,
+        1.63 * Math.cos(a) - 0.67,
       );
-      key.rotation.set(0.39, 0.62 * Math.sin(a), 0.29 * Math.cos(a) + i * 0.032);
+      key.rotation.set(0.53, 0.492 * Math.sin(a), 0.18 * Math.cos(a) + i * 0.036);
     }
-    notes.forEach((note, i) =>
-      note.rotation.set(0.08, Math.sin(t + i) * 0.679, 0.21 + 0.271 * Math.sin(clock + i)),
-    );
+    notes.forEach((note, i) => {
+      const a = i * 1.256 + clock * 0.099;
+      note.position.set(
+        Math.cos(a) * wide * 0.382,
+        1.39 + 0.88 * Math.sin(a) - 0.693 * Math.sin(a) ** 6,
+        Math.cos(2 * a) * 0.52,
+      );
+      note.rotation.set(0.08, Math.sin(t + i) * 0.679, 0.21 + 0.271 * Math.sin(clock + i));
+    });
   };
 }
 
 function pitch(world, redraw) {
   const holder = group(world, -0.926, -0.69, 0.78);
-  const ball = football(holder, 0, 0, 1.02);
+  const ball = football(holder, 0, 0, 0.624);
   ball.position.y = 0;
   batch(ball);
   // Remove the flat ground contact shadow from the airborne ball.
   for (const child of [...holder.children]) if (child !== ball) child.removeFromParent();
-  const shield = group(world, -1.53, 1.32, -0.62);
+  const shield = group(world, 1.824, 1.239, -0.42);
   cylinder(shield, ink, 0, 0, 0, 0.687, 0.131, 0.687, 48).rotation.x = pi / 2;
   ring(shield, gold, 0, 0, 0.065, 0.654, 0.039);
   image('/assets/projects/club-crest.svg')
@@ -247,74 +214,24 @@ function pitch(world, redraw) {
   }
   batch(shield);
   batch(world);
-  return (t, phase, _playing, _ms, mobile) => {
+  return ({ t, phase, kick, action, wide, mobile }) => {
+    const incoming = MathUtils.smoothstep(-phase, 0.199, 0.507);
+    const shot = action < 1.16 ? Math.sin((pi * action) / 1.16) ** 3 : 0;
+    const zoom = Math.max(shot, incoming);
     holder.position.set(
-      -1.013 - Math.sin(phase * 3.4) * 0.63,
-      -0.816 + 0.078 * Math.sin(t * 1.44) + phase * 0.59,
-      1.04 + phase * 3.01,
+      -1.213 + zoom * ((mobile ? 0 : -wide * 0.204) + 1.213),
+      -0.983 + 0.109 * Math.sin(t * 2.94) + zoom * 1.04 + kick * 0.198,
+      1.12 + zoom * 2.69,
     );
-    if (phase < 0) {
-      const kick = Math.max(0, 1 - Math.abs((phase + 0.455) * 2.22));
-      const f = kick * kick * (3 - 2 * kick);
-      holder.position.set(-1.013 * (1 - f), -0.816 * (1 - f), 1.04 + f * (mobile ? 7.2 : 6));
-      holder.scale.setScalar(1 + f * (mobile ? 1.65 : 1.38));
-      shield.visible = phase > -0.24;
-    } else {
-      holder.scale.setScalar(1);
-      shield.visible = true;
-    }
-    ball.rotation.set(0.42 + t * 0.153, phase * 7 + t * 0.372, 0.21 - phase * 3.2);
+    holder.scale.setScalar(1 + zoom * (mobile ? 7.49 : 5.12));
+    ball.rotation.set(
+      0.42 + t * 0.153 + shot * 3.3,
+      phase * 7 + t * 0.373 + shot * 1.45,
+      0.26 - phase * 3.21,
+    );
     shield.rotation.y = Math.cos(0.89 * t) * 0.49;
     shield.rotation.z = -0.23;
-  };
-}
-
-function notebook(world) {
-  const book = group(world, 0, -1.04, 0);
-  book.rotation.x = -1.045;
-  for (const s of [-1, 1]) {
-    const side = group(book, 0, 0, 0, -s * 0.192);
-    box(side, melon, s * 1.02, 0, -0.15, 2.062, 2.52, 0.115, 0.053);
-    box(side, ivory, s * 1.01, 0, -0.01, 1.99, 2.391, 0.194, 0.048);
-    const sheet = paint(512, 632, (c) => {
-      c.fillStyle = '#fff8e2';
-      c.fillRect(0, 0, 512, 632);
-      c.fillStyle = ink;
-      c.font = 'bold 52px Georgia, serif';
-      c.fillText(s === -1 ? 'Chess Has' : 'Debugging', 39, 89);
-      c.fillText(s === -1 ? 'a Serious Problem' : 'is fun, until it isn’t', 39, 146, 438);
-      if (s === -1) {
-        c.font = '260px serif';
-        c.fillText('♞', 143, 421);
-      }
-      for (let j = s === 1 ? 0 : 10; j < 15; j++)
-        c.fillRect(42, 192 + j * 25, (j + 1) % 4 === 0 ? 297 : 427, 6);
-    });
-    print(side, sheet, s * 1.017, 0, 0.09, 1.969, 2.368);
-  }
-  const sheets = [];
-  for (let j = 0; j < 7; j++) {
-    const paper = paint(360, 450, (c) => {
-      c.fillStyle = ivory;
-      c.fillRect(0, 0, 360, 450);
-      c.fillStyle = '#aca1ad';
-      for (let i = 0; i < 14; i++) c.fillRect(30, i * 25 + 67, i % 5 ? 300 : 140, 6);
-      c.fillStyle = melon;
-      c.fillRect(26, 24, 91, 22);
-    });
-    const geo = new PlaneGeometry(0.78, 1.012, 12, 16);
-    const pos = geo.attributes.position;
-    for (let k = 0; k < pos.count; k++)
-      pos.setZ(k, 0.128 * Math.sin(5 * pos.getY(k)) + 0.06 * pos.getX(k));
-    sheets.push(mesh(world, geo, new MeshBasicMaterial({ map: paper, side: DoubleSide })));
-  }
-  batch(book);
-  return (t, p) => {
-    sheets.forEach((page, i) => {
-      const a = (i * 2 * pi) / 7 + t * 0.203 + p * 2;
-      page.position.set(2.244 * Math.cos(a), 1.735 * Math.sin(a), Math.sin(3 * a) * 0.915 - 0.654);
-      page.rotation.set(0.55 * Math.cos(a), a * 3, 0.41 * Math.sin(a) + 0.27);
-    });
+    shield.scale.setScalar(0.875 + 0.106 * kick);
   };
 }
 

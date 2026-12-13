@@ -41,6 +41,23 @@ async function check(page, index) {
     );
   }
 }
+async function tryAction(page, name, result) {
+  const control = page.getByRole('button', { name, exact: true });
+  await control.waitFor();
+  const label = control.locator('.invitation');
+  const hit = await label.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return el.contains(
+      document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2),
+    );
+  });
+  assert.ok(hit, 'Interaction label covered or offscreen: ' + name);
+  await control.press('Enter');
+  await page.waitForFunction(
+    (expected) => document.querySelector('[data-scene-update]').textContent.includes(expected),
+    result,
+  );
+}
 async function navigate(page, index) {
   await page.locator('.orbit-foot [data-jump="' + index + '"]').click();
   await page.waitForFunction(
@@ -56,14 +73,17 @@ try {
   await page.mouse.move(900, 440);
   await page.locator('.rolling canvas').waitFor();
   await page.locator('.actor-target').click();
+  assert.equal(await page.locator('[data-scene-update]').innerText(), 'Angelo waves back.');
   await page.mouse.wheel(0, 897);
   await check(page, 1);
   await page.mouse.wheel(0, -897);
   await check(page, 0);
   await page.locator('.depart').click();
   await check(page, 1);
+  await tryAction(page, 'Jump to collect a star', 'Jump!');
   await page.keyboard.press('ArrowRight');
   await check(page, 2);
+  await tryAction(page, 'Flip on the piano', 'flips');
   await page.locator('.start-track').click();
   await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0);
   assert.equal(await page.locator('.audio-cue').innerText(), 'Pause Melody');
@@ -72,7 +92,10 @@ try {
   await page.locator('.reel.paused').waitFor();
   await navigate(page, 3);
   await page.locator('[data-pause-tour]').click();
+  await tryAction(page, 'Kick the ball and switch kits', 'yellow');
+  await page.locator('.reel.shooting').waitFor({ state: 'detached' });
   await navigate(page, 4);
+  await tryAction(page, 'Turn the page', 'Debugging');
   await navigate(page, 5);
   assert.ok(
     await page.locator('#studio').evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 2),
@@ -93,7 +116,14 @@ try {
     await phone.locator('.depart').tap();
     await check(phone, 1);
     if (illustrated) assert.equal(await phone.locator('.rolling').count(), 0);
-    else await phone.locator('.rolling').waitFor();
+    else {
+      await phone.locator('.rolling').waitFor();
+      await phone.locator('.actor-target').tap();
+      await phone
+        .locator('[data-scene-update]')
+        .filter({ hasText: 'Jump!' })
+        .waitFor({ state: 'attached' });
+    }
     for (const i of [2, 3, 4]) await navigate(phone, i);
     await phone.locator('.line-up[aria-label=Writing] a').tap();
     await phone.locator('.posts a').first().waitFor();

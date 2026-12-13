@@ -57,7 +57,9 @@ const online = [
       if (animated) {
         document.documentElement.classList.add('travelling');
         const cover = poster.cloneNode();
-        cover.href = '/assets/orbit/hello.webp';
+        cover.href = matchMedia('(max-aspect-ratio: 1/1)').matches
+          ? '/assets/orbit/hello-phone.webp'
+          : '/assets/orbit/hello.webp';
         document.head.append(cover);
       } else document.head.append(poster, sky);
     }

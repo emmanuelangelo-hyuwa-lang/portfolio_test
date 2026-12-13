@@ -41,9 +41,20 @@ const acts = [
 ---
 
 <div class="journey" aria-label="Angelo’s interactive introduction" role="region">
-  <div class="reel">
+  <div class="reel" data-frame="0">
     <div class="atmosphere" aria-hidden="true">
       <div class="sunrise"></div>
+      <div class="landscape pixels"></div>
+      <div class="landscape staff">
+        {Array.from({ length: 58 }, () => (
+          <b></b>
+        ))}
+      </div>
+      <div class="landscape floodlights">
+        <span>07</span>
+        <div class="grass"></div>
+      </div>
+      <div class="landscape ruled"></div>
       <svg viewBox="0 0 1600 1000" preserveAspectRatio="none">
         <g class="ribbons">
           {Array.from({ length: 13 }, (_, i) => (
@@ -103,7 +114,11 @@ const acts = [
       </div>
     </div>
     {acts.map(({ title, label, detail, link, cta }, i) => (
-      <section class={'line-up ' + (i % 2 ? 'east' : 'west')} aria-label={label} inert={i !== 0}>
+      <section
+        class={'line-up act-' + i + ([1, 4].includes(i) ? ' east' : '')}
+        aria-label={label}
+        inert={i !== 0}
+      >
         <h2>
           <span>{title[0]}</span>
           <br />
@@ -131,7 +146,22 @@ const acts = [
         )}
       </section>
     ))}
-    <button class="actor-target" hidden aria-label="Wave to Angelo"></button>
+    <button class="actor-target" hidden aria-label="Wave to Angelo">
+      <span class="invitation" aria-hidden="true">
+        <svg
+          viewBox="0 0 66 44"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M63 36C48 4 24 3 4 18M9 5 3 19 18 21" />
+        </svg>
+        <i>Say hi!</i>
+      </span>
+    </button>
+    <span class="sr" role="status" data-scene-update></span>
     <div class="orbit-foot">
       <span class="frame-index">
         <b>01</b> / 06

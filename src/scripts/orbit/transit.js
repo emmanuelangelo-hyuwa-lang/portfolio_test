@@ -39,10 +39,11 @@ export function transit(scene) {
   lines.frustumCulled = false;
   rig.add(lines);
   const colors = ['#ffca53', '#ccaaff', '#9ffff1', '#ffba79', '#fff0b2'].map((c) => new Color(c));
-  return (i, u, arc, t, travelX) => {
-    rig.visible = arc > 0.08;
+  return ({ i, u, arc, t }) => {
+    rig.visible = arc > 0.08 && i !== 1;
     if (!rig.visible) return;
-    rig.position.x = travelX * 0.32;
+    fliers.visible = i === 0 || i === 4;
+    rings.forEach(({ layer }) => (layer.visible = i === 0 || i === 4));
     const intensity = arc ** 2;
     rig.rotation.z = (i % 2 ? -1 : 1) * u * 0.77;
     rings.forEach(({ layer, rim }, j) => {
@@ -77,5 +78,41 @@ export function transit(scene) {
       lines.setMatrixAt(j, dummy.matrix);
     }
     lines.instanceMatrix.needsUpdate = true;
+  };
+}
+
+// A reversible pixel wipe covers the near plane while the camera passes the CRT.
+export function pixels(scene) {
+  const cols = 28,
+    rows = 18;
+  const tiles = new InstancedMesh(new BoxGeometry(), new MeshBasicMaterial(), cols * rows);
+  const colors = ['#221647', '#312562', '#302359', '#412a80', '#241c54'].map(
+    (hex) => new Color(hex),
+  );
+  const pose = new Object3D();
+  tiles.frustumCulled = false;
+  scene.add(tiles);
+  for (let i = 0; i < tiles.count; i++)
+    tiles.setColorAt(i, colors[Math.floor((i * 17.135) % colors.length)]);
+  return (p, aspect, span) => {
+    tiles.visible = p > 1.354 && p < 1.774;
+    if (!tiles.visible) return;
+    const depth = 1.012;
+    const h = (span * depth) / 12;
+    for (let i = 0; i < tiles.count; i++) {
+      const x = ((i % cols) + 0.5) / cols - 0.5,
+        y = (Math.floor(i / cols) + 0.5) / rows - 0.5;
+      const d = Math.hypot(x, y);
+      const noise = (i * 0.618) % 1;
+      const fill = Math.max(0, Math.min(1, (p - 1.354 - d * 0.113 - noise * 0.043) * 21));
+      const open = Math.max(0, Math.min(1, (p - 1.538 - d * 0.174 - noise * 0.039) * 14));
+      const scale = fill * (1 - open) * 1.021;
+      pose.position.set(x * aspect * h * (1 + open * 0.16), y * h * (1 + open * 0.16), 12 - depth);
+      pose.rotation.z = open * 1.27;
+      pose.scale.set(((h * aspect) / cols) * scale, (h / rows) * scale, 0.001);
+      pose.updateMatrix();
+      tiles.setMatrixAt(i, pose.matrix);
+    }
+    tiles.instanceMatrix.needsUpdate = true;
   };
 }

@@ -4,6 +4,10 @@ const reel = track.querySelector('.reel');
 const studio = document.querySelector('#studio');
 const canvas = reel.querySelector('canvas');
 const actor = reel.querySelector('.actor-target');
+const status = reel.querySelector('[data-scene-update]');
+function announce(message) {
+  status.textContent = message;
+}
 const pause = reel.querySelector('[data-pause-tour]');
 const counter = reel.querySelector('.frame-index b');
 const controls = [...reel.querySelectorAll('.orbit-foot nav button')];
@@ -11,6 +15,18 @@ const lines = [...reel.querySelectorAll('.line-up')];
 const stripes = reel.querySelector('.ribbons');
 const field = reel.querySelector('.sparkle-field');
 const standin = reel.querySelector('.stand-in');
+const invitations = [
+  ['Say hi!', 'Wave to Angelo'],
+  ['Jump!', 'Jump to collect a star'],
+  ['Do a flip!', 'Flip on the piano'],
+  ['Shoot!', 'Kick the ball and switch kits'],
+  ['Turn page', 'Turn the page'],
+];
+const backdrops = [...reel.querySelectorAll('.landscape')];
+const title = reel.querySelector('.act-0 h2');
+const bars = [...reel.querySelectorAll('.staff b')];
+const started = [-10, -10, -10, -10, -10];
+const turn = [0, 0, 0, 0, 0];
 const header = reel.querySelector('.orbit-header');
 const footer = reel.querySelector('.orbit-foot');
 const audio = document.querySelector('#melody');
@@ -42,7 +58,6 @@ let mx = 0,
   my = 0,
   x = 0,
   y = 0,
-  waveStart = -10,
   model,
   loading,
   shown = false;
@@ -52,18 +67,43 @@ function request() {
 function changeChapter(n) {
   if (n === active) return;
   active = n;
+  announce('');
   controls.forEach((btn, j) => {
     if (j === n) btn.setAttribute('aria-current', 'step');
     else btn.removeAttribute('aria-current');
   });
   counter.textContent = '0' + (n + 1);
   if (n === 5) return;
-  standin.style.backgroundImage = 'url(/assets/orbit/' + frames[n] + '.webp)';
+  reel.dataset.frame = n;
+  actor.querySelector('i').textContent = invitations[n][0];
+  actor.setAttribute('aria-label', invitations[n][1]);
+  // Keep only the active fallback in the network queue.
+  if (!model) {
+    const path = '/assets/orbit/' + frames[n];
+    standin.style.setProperty('--poster', 'url(' + path + '.webp)');
+    standin.style.setProperty('--phone', 'url(' + path + '-phone.webp)');
+  }
 }
 function paint({ p, i, u, arc, mobile }) {
   const n = Math.round(p);
   changeChapter(n);
-  const shift = mobile ? 0 : (i % 2 ? -1 : 1) * 21.6 * (1 - 2 * u);
+  const marks = [9, -21, 0, 20, -18.5, 0];
+  const shift = mobile ? 0 : marks[i] + (marks[i + 1] - marks[i]) * u;
+  const settled = 1 - smooth((Math.abs(n - p) - 0.142) / 0.211);
+  actor.inert = n === 5 || settled < 0.55;
+  actor.style.opacity = settled;
+  actor.style.visibility = actor.inert ? 'hidden' : 'visible';
+  backdrops.forEach((layer, j) => {
+    const delta = p - j - 1;
+    const strength = 1 - smooth((Math.abs(delta) - 0.12) / 0.371);
+    layer.style.opacity = strength;
+    layer.style.transform = 'scale(' + (1 + 0.43 * (1 - strength)) + ')';
+  });
+  reel.classList.toggle('close-up', p > 2.437 && p < 2.678);
+  stripes.style.opacity = 0.69 * (1 - smooth((p - 0.05) / 0.45)) + 0.28 * arc;
+  field.style.opacity =
+    1 - 0.86 * Math.max(0, 1 - Math.abs(1 - p), 1 - Math.abs(3 - p), 1 - Math.abs(4 - p));
+  title.style.letterSpacing = -0.073 - 0.114 * (1 - settled) + 'em';
   const color = smooth((u - 0.285) / 0.43);
   ['--first', '--second', '--glow', '--ink', '--hot'].forEach((key, j) => {
     const blend = j === 3 ? Math.round(color) : color;
@@ -84,7 +124,7 @@ function paint({ p, i, u, arc, mobile }) {
   });
   reel.style.setProperty('--copy', 50 - shift * 1.25 + '%');
   reel.style.setProperty('--sun', 50 + shift + '%');
-  const reveal = smooth((p - 4.57) / 0.43);
+  const reveal = smooth((p - 4.45) / 0.55);
   if (reveal > 0) {
     // The original studio starts to show behind the last sweep of the orbit.
     studio.style.translate = '0 ' + Math.min(0, window.scrollY - distance) + 'px';
@@ -98,28 +138,33 @@ function paint({ p, i, u, arc, mobile }) {
   controls.forEach((btn, j) => btn.style.setProperty('--amount', clamp(p - j + 1)));
   lines.forEach((el, j) => {
     const delta = p - j;
-    const opacity = 1 - smooth((Math.abs(delta) - 0.18) / 0.282);
+    const fade = j === 2 && delta < 0 ? 0.176 : 0.282;
+    const opacity = 1 - smooth((Math.abs(delta) - 0.18) / fade);
     el.inert = opacity < 0.15;
     if (el.inert) return;
-    const sign = j % 2 ? 1 : -1;
     const d = Math.sign(delta) * (1 - opacity);
     el.style.opacity = opacity;
+    const angle = [-7, 4, 0, -11, 7][j] * d;
+    const slide = [-12, 42, 0, -52, 18][j] * d;
+    const rise = [-46, -3, -67, 8, 44][j] * d;
     el.style.transform =
       'translate(' +
-      sign * d * 39 +
+      slide +
       '%,' +
-      (-50 - 22 * d) +
+      (-50 + rise) +
       '%) rotate(' +
-      sign * d * 9 +
+      angle +
       'deg) scale(' +
-      (1 - d * 0.28) +
+      (1 - d * 0.19) +
       ')';
   });
-  actor.style.left = 50 + shift + '%';
-  standin.style.left = 50 + shift + '%';
-  standin.style.opacity = 1 - smooth((p - 4.26) / 0.42);
+  standin.style.opacity = (1 - smooth((p - 4.26) / 0.42)) * (1 - 0.83 * arc);
   standin.style.transform =
-    'translate(-50%,-50%) scale(' + (1 - 0.62 * arc) + ') rotate(' + (i + u) * 360 + 'deg)';
+    'translate(-50%,-50%) scale(' +
+    (1 - 0.367 * arc) +
+    ') rotate(' +
+    (i % 2 ? -9 : 9) * arc +
+    'deg)';
 }
 let lastPosition = -1;
 function update(now) {
@@ -131,7 +176,7 @@ function update(now) {
     lastPosition >= 0 &&
     !paused &&
     now - previous < 31 &&
-    waveStart + 1.8 < elapsed
+    started[active] + 1.8 < elapsed
   ) {
     request();
     return;
@@ -155,7 +200,9 @@ function update(now) {
     u = smooth((p - i - 0.12) / 0.76),
     arc = Math.sin(Math.PI * u);
   const t = elapsed;
-  const wave = clamp(1 - (t - waveStart) / 1.8);
+  const action = started.map((start) => t - start);
+  if (action[3] >= 1.16 && reel.classList.contains('shooting')) reel.classList.remove('shooting');
+  const wave = clamp(1 - action[0] / 1.8);
   mx += (x - mx) * 0.091;
   my += (y - my) * 0.091;
   const state = {
@@ -167,6 +214,9 @@ function update(now) {
     mx,
     my,
     wave,
+    action,
+    turn,
+    announce,
     mobile: width <= height,
     playing: !audio.paused,
     ms: audio.currentTime * 1000,
@@ -195,6 +245,19 @@ function update(now) {
     '%,' +
     -my * 1.7 +
     '%)';
+  if (Math.abs(p - 2) < 0.5) {
+    const clock = state.playing ? state.ms * 0.006 : t * 1.21;
+    bars.forEach(
+      (bar, j) =>
+        (bar.style.scale =
+          '1 ' +
+          (0.24 + 0.48 * Math.sin(j * 0.65 + clock) ** 2 + 0.28 * Math.cos(0.39 * j - clock) ** 2)),
+    );
+    if (active === 2) {
+      const h = state.mobile ? 28.9 : 21.5;
+      actor.style.setProperty('--surf', h * Math.sin(t * 0.379 - 0.94) + 'vw');
+    }
+  }
   if (model) {
     model.draw(state);
     if (!reel.classList.contains('rolling')) reel.classList.add('rolling');
@@ -223,6 +286,9 @@ async function mount() {
 }
 canvas.addEventListener('webglcontextlost', () => {
   model = null;
+  active = -1;
+  lastPosition = -1;
+  request();
   actor.hidden = true;
   reel.classList.remove('rolling');
 });
@@ -272,8 +338,12 @@ track.querySelector('.skip-tour').addEventListener('click', skip);
 document.querySelector('a.skip').addEventListener('click', (e) => {
   if (shown) skip(e);
 });
-studio.addEventListener('focusin', () => {
-  if (shown && window.scrollY < distance) window.scrollTo({ top: distance, behavior: 'instant' });
+studio.addEventListener('focusin', (event) => {
+  // Tab can enter the studio before the reveal. Mouse focus, on the other
+  // hand, arrives between pointerdown and pointerup. Never move its target.
+  if (shown && window.scrollY < distance && event.target.matches(':focus-visible')) {
+    window.scrollTo({ top: distance, behavior: 'instant' });
+  }
 });
 pause.addEventListener('click', () => motionControl.click());
 new MutationObserver(() => {
@@ -282,11 +352,46 @@ new MutationObserver(() => {
   reel.classList.toggle('paused', paused);
   pause.title = paused ? 'Play motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);
+  if (paused) {
+    started.fill(-10);
+    reel.classList.remove('shooting');
+  }
   actor.hidden = paused || !model;
   request();
 }).observe(studio, { attributes: true, attributeFilter: ['class'] });
-actor.addEventListener('click', () => {
-  waveStart = elapsed;
+function interact() {
+  if (active < 0 || active >= 5 || paused) return;
+  if (elapsed - started[active] < [0.42, 0.72, 1.18, 1.16, 0.87][active]) return;
+  if (active === 3) {
+    reel.classList.add('shooting');
+  }
+  started[active] = elapsed;
+  turn[active]++;
+  announce(
+    [
+      'Angelo waves back.',
+      'Jump!',
+      'Angelo flips over the keys.',
+      turn[3] % 2
+        ? 'A shot in the green jersey. Now wearing the yellow number 7 bib.'
+        : 'Back in the green Nigeria jersey.',
+      turn[4] % 2 ? "Debugging is fun, until it isn't." : 'Chess Has a Serious Problem.',
+    ][active],
+  );
+  request();
+}
+actor.addEventListener('click', interact);
+reel.addEventListener('click', async (event) => {
+  // On a touchscreen a tap can arrive while the Three.js chunk is loading.
+  if (event.target.closest('button,a') || !loading || paused || active !== 0) return;
+  if (
+    event.clientY < height * 0.33 ||
+    event.clientY > height * 0.86 ||
+    Math.abs(event.clientX / width - (width <= height ? 0.5 : 0.59)) > 0.185
+  )
+    return;
+  await loading;
+  if (model && active === 0) interact();
 });
 reel.addEventListener('pointermove', (e) => {
   if (!paused && e.pointerType === 'mouse') {
@@ -304,6 +409,18 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.altKey || e.metaKey || e.ctrlKey) return;
+  if (
+    e.code === 'Space' &&
+    active === 1 &&
+    !actor.inert &&
+    !paused &&
+    model &&
+    !e.target.closest('button,a')
+  ) {
+    e.preventDefault();
+    interact();
+    return;
+  }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
     jump(active + (e.key === 'ArrowRight' ? 1 : -1));

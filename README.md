@@ -20,10 +20,11 @@ Use Node 24 and run `npm ci`, `npm run build`, then `npm run preview`. The compl
 
 ## Angelo in orbit
 
-Scroll, swipe or use the left and right arrow keys to move through the opening. The progress marks jump to individual scenes. Click the character to wave. Escape or Skip to studio goes directly to the flying room. Visitors who prefer reduced motion, use data saving or disable scripts start at the studio.
+Scroll, swipe or use the left and right arrow keys to move through the opening. The progress marks jump to individual scenes. Click or tap the character to wave, the computer to jump for a star, the piano rider to flip, the ball to shoot and change outfits, or the book to turn a page. Each interaction also has a keyboard button. Escape or Skip to studio goes directly to the flying room. Visitors who prefer reduced motion, use data saving or disable scripts start at the studio.
 
 - The host and links are in `src/components/Orbit.astro`. The opening uses native document scroll, with the distance mapped to five scenes and a landing in `src/scripts/orbit/scroll.js`. The pause switch also controls the studio.
-- The portrait inspired the hand-built Three.js character in `src/scripts/orbit/angelo.js`. The scene objects, transitions and choreography live in `worlds.js`, `transit.js` and `stage.js`. The illustrated fallback frames in `public/assets/orbit` are rendered from those models. WebGL loads on interaction. Melody uses the original audio preview and MIDI timing.
+- The character is modeled in Three.js in `src/scripts/orbit/portrait.js` and `angelo.js`. The face, hair, poses and uniforms use geometry. The source photos are not needed to run the site. `stage.js` positions the actor independently of the objects in `worlds.js`. `arcade.js`, `notebook.js`, `transit.js` and `glider.js` handle the game, book, scene changes and paper planes. WebGL loads on interaction. Melody uses the original audio preview and MIDI timing.
+- To regenerate the transparent WebP stills in `public/assets/orbit`, run `npm run dev`, then `node scripts/render-orbit.mjs` with `CHROME_PATH` set to a Chromium browser. Set `PORT` if the dev server uses another port. The script renders both portrait and landscape compositions directly from the 3D scene.
 - Run `node scripts/verify-orbit.mjs` with the same preview and browser settings as the studio checks below. It exercises both directions, chapter jumps, audio, the landing, reduced motion and mobile navigation with and without WebGL.
 
 ## Flying studio experiment

@@ -115,6 +115,11 @@ function dress(prop, index, state) {
       0.19 * hold + enter * 1.46 + mx * 0.097 * hold,
       -0.058 * hold - 0.56 * enter,
     );
+    if (state.race) {
+      prop.position.set(0, -0.22 + drift, 0);
+      prop.rotation.set(0.12, 0.095, -0.035);
+      size = 1;
+    }
     if (p >= 1.53) size = 0;
   } else if (index === 2) {
     const a = smooth(p, 1.417, 1.862);
@@ -183,9 +188,11 @@ export function present(canvas, gl, redraw) {
     },
     draw(state) {
       const { i, p, u, mobile, action, turn } = state;
-      const size = mobile
-        ? Math.min(0.573, camera.aspect * 1.194)
-        : Math.min(1, camera.aspect * 0.633);
+      const size = state.race
+        ? Math.min(1.51, camera.aspect * 1.42)
+        : mobile
+          ? Math.min(0.573, camera.aspect * 1.194)
+          : Math.min(1, camera.aspect * 0.633);
       const wide = (span * camera.aspect) / size;
       const kit = (turn[3] + (action[3] < 0.57 ? 1 : 0)) % 2;
       const kick = action[3] < 0.96 ? Math.sin((pi * action[3]) / 0.96) : 0;

@@ -1,0 +1,117 @@
+---
+import history from '../data/typing.json';
+import '../styles/race.css';
+const pace = history.points.at(-1)[1];
+---
+
+<dialog id="sprint" aria-labelledby="sprint-name">
+  <div class="race-wrap">
+    <div class="race-bar">
+      <span id="sprint-name">
+        <svg
+          aria-hidden="true"
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          stroke="currentColor"
+          stroke-width="6"
+        >
+          <path d="M16 0v32M0 16h32M4.69 4.69l22.62 22.62m0-22.62L4.69 27.31" />
+        </svg>
+        Typing race
+      </span>
+      <button type="button" data-exit aria-label="Exit race">
+        Exit{' '}
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="m3 3 10 10M3 13 13 3" />
+        </svg>
+      </button>
+    </div>
+    <div class="race-field">
+      <div class="race-model" aria-hidden="true"></div>
+      <div class="race-lanes">
+        {['Emmanuel', 'You'].map((name, i) => (
+          <div class="race-lane">
+            <div class="race-label">
+              {name}
+              <span>
+                <b>{i ? '0' : pace}</b> WPM
+              </span>
+            </div>
+            <div class="race-line" role="progressbar" aria-label={name} aria-valuenow="0">
+              <div>
+                <i></i>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="race-task">
+        <h2>
+          <em>Can you</em> <span>beat me?</span>
+        </h2>
+        <p class="race-target">
+          My average over {history.window} tests is <strong>{pace} WPM.</strong>
+        </p>
+        <div class="race-board">
+          <div class="race-telemetry">
+            <span data-lead>Ready</span>
+            <span data-clock>0.00s</span>
+          </div>
+          <div class="race-passage" aria-hidden="true"></div>
+          <textarea
+            rows="1"
+            autocorrect="off"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-label="Type the passage"
+            aria-describedby="race-copy race-tip"
+          ></textarea>
+          <span class="sr" id="race-copy"></span>
+        </div>
+        <div class="race-tools">
+          <span id="race-tip" role="status"></span>
+          <button type="button" data-reset>
+            <svg
+              aria-hidden="true"
+              width="17"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M3 3v5h5M3.5 7.5a7 7 0 1 1 .5 6" />
+            </svg>
+            Restart
+          </button>
+        </div>
+        <div class="race-result" hidden>
+          <p data-verdict role="status"></p>
+          <div class="race-score">
+            <strong></strong> WPM
+          </div>
+          <p data-stats></p>
+          <div class="race-again">
+            <button type="button" data-rematch>
+              Race again ↻
+            </button>
+            <button type="button" data-next>
+              New text →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

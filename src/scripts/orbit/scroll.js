@@ -1,4 +1,5 @@
 import { timeline } from './typing.js';
+import { setupRace } from './race.js';
 
 const root = document.documentElement;
 const track = document.querySelector('.journey');
@@ -38,6 +39,7 @@ const frames = ['hello', 'software', 'music', 'club', 'writing'];
 const pace = timeline(reel.querySelector('.pace'), request);
 const photo = reel.querySelector('.match-print');
 const enlarged = reel.querySelector('.match-view');
+const race = document.querySelector('#sprint');
 photo.addEventListener('click', () => enlarged.showModal());
 enlarged.addEventListener('click', (e) => {
   if (e.target === enlarged) enlarged.close();
@@ -200,7 +202,7 @@ let lastPosition = -1,
   pageProgress = 0;
 function update(now) {
   frame = 0;
-  if (!distance || document.hidden || enlarged.open) return;
+  if (!distance || document.hidden || enlarged.open || race.open) return;
   if (
     shown &&
     position === goal &&
@@ -341,7 +343,7 @@ function cancelSettle() {
   gestureStart = undefined;
 }
 function gesture() {
-  if (!distance || paused || window.scrollY > distance + innerHeight) return;
+  if (race.open || !distance || paused || window.scrollY > distance + innerHeight) return;
   // A passive wheel listener can see the new scrollY before "scroll" fires.
   // The last requested position still holds the origin of that wheel tick.
   gestureStart ??= goal;
@@ -396,7 +398,7 @@ window.addEventListener('touchcancel', release, { passive: true });
 window.addEventListener('pointerdown', cancelSettle, { passive: true });
 
 function read() {
-  if (!distance) return;
+  if (!distance || race.open) return;
   queueSettle();
   goal = window.scrollY >= distance - 12 ? 5 : clamp((window.scrollY / distance) * 5, 0, 5);
   if (goal < 5) {
@@ -423,7 +425,7 @@ function fit() {
     studio.style.removeProperty('translate');
     return;
   }
-  model?.resize(width, height);
+  if (!race.open) model?.resize(width, height);
   read();
 }
 function jump(n) {
@@ -518,7 +520,7 @@ reel.addEventListener('pointerleave', () => {
   x = y = 0;
 });
 window.addEventListener('keydown', (e) => {
-  if (!shown || !distance || enlarged.open) return;
+  if (!shown || !distance || enlarged.open || race.open) return;
   cancelSettle();
   if (e.key === 'Escape') {
     skip(e);
@@ -559,3 +561,24 @@ reduced.addEventListener('change', () => {
   window.scrollTo({ top: past ? distance + prior : 0, behavior: 'instant' });
 });
 fit();
+setupRace({
+  canvas,
+  getModel: () => model,
+  still: () => paused || reduced.matches,
+  prepare() {
+    cancelSettle();
+    pace.pause();
+    if (distance) {
+      position = goal = 1;
+      window.scrollTo({ top: Math.round(distance / 5), behavior: 'instant' });
+      load();
+    }
+  },
+  restore() {
+    if (distance) {
+      position = goal = 1;
+      window.scrollTo({ top: Math.round(track.offsetHeight / 5), behavior: 'instant' });
+    }
+    fit();
+  },
+});

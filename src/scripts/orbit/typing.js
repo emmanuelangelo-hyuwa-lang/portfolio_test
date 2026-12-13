@@ -74,6 +74,9 @@ export function timeline(panel, request) {
   });
   show(last);
   return {
+    pause() {
+      if (playing) play(false);
+    },
     display(opacity) {
       panel.inert = opacity < 0.55;
       panel.style.opacity = opacity;

@@ -87,31 +87,34 @@ export function keyboard(world) {
     last = -1,
     previous = -1,
     key = 0;
-  return ({ t, dt = 0, pace = records.points.at(-1)[1], mx, my, phase, player }) => {
-    if (Math.abs(phase) < 0.33) cursor += (dt * pace) / 12;
+  return ({ t, dt = 0, pace = records.points.at(-1)[1], mx, my, phase, player, race }) => {
+    if (!race && Math.abs(phase) < 0.33) cursor += (dt * pace) / 12;
     // Count Enter as one keystroke and carry the fractional stroke over.
     if (cursor >= lines[row].length + 1) {
       cursor -= lines[row].length + 1;
       row = (row + 1) % lines.length;
     }
-    const step = Math.floor(cursor);
-    if (step !== last) {
-      last = step;
+    const line = race?.text ?? lines[row];
+    const position = race?.cursor ?? cursor;
+    const step = Math.floor(position);
+    const text = line.slice(Math.max(0, step - 28), step);
+    if (text !== last) {
+      last = text;
       terminal.fillStyle = ink;
       terminal.fillRect(0, 0, 640, 84);
       terminal.font = 'bold 33px monospace';
       terminal.fillStyle = '#7affc6';
       terminal.fillText('>', 16, 53);
       terminal.fillStyle = '#fff5df';
-      const text = lines[row].slice(0, step);
       terminal.fillText(text, 54, 53);
       terminal.fillStyle = '#ffbb43';
       terminal.fillRect(58 + terminal.measureText(text).width, 25, 12, 34);
       led.needsUpdate = true;
-      const code = chars.indexOf(lines[row][step - 1]?.toUpperCase() || ' ');
+      const code = chars.indexOf(line[step - 1]?.toUpperCase() || ' ');
       key = code < 0 ? (step % 2 ? 4 : 5) : code;
     }
-    const strike = step > 0 && step <= lines[row].length ? Math.sin((cursor - step) * pi) : 0;
+    const cheer = race?.cheer || 0;
+    const strike = !cheer && step > 0 && step <= line.length ? Math.sin((position - step) * pi) : 0;
     if (previous !== key && previous >= 0) setKey(previous, 0);
     previous = key;
     setKey(key, 0.105 * strike);
@@ -131,7 +134,7 @@ export function keyboard(world) {
     actor.scale.setScalar(Math.min(1, (phase + 0.275) * 7, (0.39 - phase) * 8));
     body.rotation.set(0.07, 0.042 * Math.sin(t), 0.017 * Math.cos(t * 2));
     head.rotation.set(
-      0.144 + my * 0.115 + 0.024 * Math.sin(cursor * 0.89),
+      0.144 + my * 0.115 + 0.024 * Math.sin(position * 0.89) - 0.23 * cheer,
       mx * 0.33 + 0.078 * Math.cos(t * 2.23),
       -0.051 + 0.051 * Math.sin(t),
     );
@@ -142,6 +145,13 @@ export function keyboard(world) {
       shoulder.rotation.set(-0.87 + 0.06 * press, s * 0.04, s * 0.149);
       elbow.rotation.set(-1.115 + 0.047 * press, s * 0.22 * Math.sin(t * 3 + j), -s * 0.079);
       hand.rotation.set(0.87 + 0.12 * press, 0, s * 0.065);
+      if (j && cheer) {
+        shoulder.rotation.x += 0.71 * cheer;
+        shoulder.rotation.z += 1.88 * cheer;
+        elbow.rotation.x += 0.79 * cheer;
+        elbow.rotation.z += (0.59 + 0.43 * Math.sin(t * 11)) * cheer;
+        hand.rotation.x -= 0.76 * cheer;
+      }
       legs[j].hip.visible = false;
     }
   };

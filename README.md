@@ -18,6 +18,14 @@ Use Node 24 and run `npm ci`, `npm run build`, then `npm run preview`. The compl
 
 `vercel.json` serves the blog index and posts on the blog host. The site emits `home.html` for the portfolio root so a physical index cannot shadow the blog rewrite. Keep redirects above rewrites. The Vercel project has an additional enabled host-specific 307 for `www.hyuwa.dev/extension`. The repository fallback uses the same store destination. The apex domain redirects to www at the domain level.
 
+## Angelo in orbit
+
+Scroll, swipe or use the left and right arrow keys to move through the opening. The progress marks jump to individual scenes. Click the character to wave. Escape or Skip to studio goes directly to the flying room. Visitors who prefer reduced motion, use data saving or disable scripts start at the studio.
+
+- The host and links are in `src/components/Orbit.astro`. The opening uses native document scroll, with the distance mapped to five scenes and a landing in `src/scripts/orbit/scroll.js`. The pause switch also controls the studio.
+- The portrait inspired the hand-built Three.js character in `src/scripts/orbit/angelo.js`. The scene objects, transitions and choreography live in `worlds.js`, `transit.js` and `stage.js`. The illustrated fallback frames in `public/assets/orbit` are rendered from those models. WebGL loads on interaction. Melody uses the original audio preview and MIDI timing.
+- Run `node scripts/verify-orbit.mjs` with the same preview and browser settings as the studio checks below. It exercises both directions, chapter jumps, audio, the landing, reduced motion and mobile navigation with and without WebGL.
+
 ## Flying studio experiment
 
 The homepage starts with a still of the miniature room. Moving over it, using a control or starting Melody loads Three.js. The fans and windsock animate only while the ship is in view. Pause motion also stops the sky effects and camera transitions. With data saving enabled or WebGL 2 unavailable, the poster and HTML controls still work. With JavaScript off, the music link opens the standalone player.

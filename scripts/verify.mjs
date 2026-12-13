@@ -100,6 +100,8 @@ try {
             await page.evaluate((t) => {
               document.documentElement.dataset.theme = t;
             }, theme);
+            // With scripting disabled, DOMContentLoaded may precede the stylesheet.
+            if (!js) await page.waitForLoadState('load');
             await page.evaluate(() => document.fonts.ready);
             if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
               issues.push('Overflow at ' + url + ' ' + width + ' ' + theme + ' JS ' + js);
@@ -139,6 +141,8 @@ try {
   }
   const page = await browser.newPage();
   await page.goto(main);
+  await page.locator('.skip-tour').click();
+  await page.locator('.reel').waitFor({state:'hidden'});
   await page.locator('[data-theme-toggle]').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.reload();

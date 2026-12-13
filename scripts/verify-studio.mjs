@@ -23,6 +23,11 @@ async function open(options = {}, disableGL = false) {
       };
     });
   await page.goto(base);
+  const skip = page.locator('.skip-tour');
+  if (await skip.isVisible()) {
+    await skip.click();
+    await page.locator('.reel').waitFor({ state: 'hidden' });
+  }
   return page;
 }
 async function pinPosition(page) {

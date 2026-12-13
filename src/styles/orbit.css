@@ -1,0 +1,633 @@
+.journey {
+  display: none;
+}
+.travelling .journey {
+  display: block;
+  position: relative;
+  height: 585svh;
+  z-index: 8;
+  --ink: #fffbeb;
+  --hot: #ffae52;
+  --first: #25205a;
+  --second: #6d55d5;
+  --glow: #f49b8a;
+}
+.travelling .cover {
+  scroll-margin-top: -1rem;
+}
+.travelling .skip:focus {
+  position: fixed;
+  z-index: 11;
+}
+.travelling:has(.reel.paused) {
+  scroll-behavior: auto;
+}
+.reel {
+  position: fixed;
+  inset: 0;
+  color: var(--ink);
+  isolation: isolate;
+  overflow: hidden;
+  --gutter: clamp(24px, 5.5vw, 120px);
+  background:
+    radial-gradient(
+      ellipse 80% 85% at var(--sun, 75%) 100%,
+      var(--glow) 0%,
+      var(--second) 52%,
+      transparent 100%
+    ),
+    var(--first);
+}
+.atmosphere,
+.stand-in,
+.cinema,
+.atmosphere svg,
+.sparkle-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.atmosphere {
+  overflow: hidden;
+  z-index: -3;
+}
+.atmosphere svg {
+  overflow: visible;
+  opacity: 0.46;
+  mask-image: radial-gradient(
+    ellipse 59% 54% at var(--copy, 20%) 50%,
+    #0002 3%,
+    #0004 42%,
+    #000 81%
+  );
+  transform-origin: center;
+}
+.ribbons {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 2.45;
+  opacity: 0.65;
+}
+.sunrise {
+  position: absolute;
+  top: 50%;
+  left: var(--sun, 72%);
+  width: min(42vw, 72vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    0deg,
+    transparent 4%,
+    color-mix(in srgb, var(--hot) 22%, transparent) 100%
+  );
+  box-shadow: 0 -1px color-mix(in srgb, var(--hot) 70%, transparent);
+}
+.sparkle-field {
+  mask-image: radial-gradient(ellipse 39% 38% at var(--copy, 20%) 50%, transparent 29%, black);
+}
+.sparkle-field i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  opacity: 0.75;
+  width: calc(var(--k) * 0.48px + 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.sparkle-field i:nth-child(7n) {
+  width: clamp(10px, 1.4vw, 24px);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.stand-in {
+  left: 71.6%;
+  top: 50%;
+  width: min(63.3vw, 100dvh);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: center / contain no-repeat url('/assets/orbit/hello.webp');
+  z-index: -1;
+}
+.reel.rolling .stand-in {
+  display: none;
+}
+.cinema {
+  z-index: -1;
+}
+.orbit-header,
+.orbit-foot {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+}
+.orbit-header {
+  top: clamp(18px, 4.4vh, 52px);
+}
+.orbit-foot {
+  bottom: clamp(18px, 4.4vh, 52px);
+}
+.reel a,
+.reel button {
+  font: 600 14px/1 var(--sans);
+  text-decoration: none;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  letter-spacing: -0.025em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.reel :is(button, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.reel .orbit-logo {
+  font-size: clamp(20px, 1.7vw, 28px);
+  font-weight: 820;
+  letter-spacing: -0.065em;
+}
+.orbit-logo svg {
+  color: var(--hot);
+  transition: transform 0.4s;
+}
+.orbit-logo:hover svg {
+  transform: rotate(90deg);
+}
+.orbit-controls,
+.tour-buttons,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.2vw, 44px);
+}
+.reel .skip-tour,
+.reel .actions :is(a, button) {
+  height: 46px;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 50px;
+  padding: 0 21px;
+  transition:
+    transform 0.25s,
+    background 0.25s;
+}
+.skip-tour span,
+.actions a span {
+  font-size: 18px;
+}
+.audio-cue i {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  gap: 3px;
+}
+.audio-cue b {
+  width: 2px;
+  height: 40%;
+  border-radius: 2px;
+  background: currentColor;
+}
+.audio-cue b:nth-child(2) {
+  height: 83%;
+  animation-delay: -0.5s;
+}
+.audio-cue b:nth-child(3) {
+  height: 60%;
+  animation-delay: -0.34s;
+}
+.audio-cue b:nth-child(4) {
+  height: 100%;
+  animation-delay: -0.22s;
+}
+.audio-cue b:nth-child(5) {
+  height: 50%;
+  animation-delay: -0.11s;
+}
+.audio-cue.playing b {
+  animation-name: signal;
+  animation-duration: 0.43s;
+  animation-direction: alternate;
+  animation-iteration-count: infinite;
+}
+@keyframes signal {
+  from {
+    scale: 1 0.32;
+  }
+  to {
+    scale: 1 1.24;
+  }
+}
+.reel .actor-target {
+  position: absolute;
+  top: 50%;
+  left: 71%;
+  width: min(27vw, 42vh);
+  height: 53%;
+  transform: translate(-50%, -50%);
+  border-radius: 42%;
+}
+.line-up {
+  position: absolute;
+  top: 49.5%;
+  left: calc(var(--gutter) + 2vw);
+  width: 41%;
+  transform: translateY(-50%);
+  text-align: left;
+}
+.line-up.east {
+  left: 55%;
+}
+.line-up[inert] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.line-up h2 {
+  font: 900 min(8.85vw, 16vh)/0.98 var(--sans);
+  letter-spacing: -0.056em;
+  margin: 0;
+}
+.line-up h2 strong {
+  font-weight: 900;
+  white-space: nowrap;
+}
+.line-up h2 span {
+  display: inline-block;
+  font: italic 400 0.67em/1.05 var(--serif);
+  letter-spacing: -0.025em;
+}
+.line-up h2 sup {
+  font-size: 0.38em;
+  line-height: 1;
+  vertical-align: top;
+  position: relative;
+  top: 0.33em;
+  left: 0.18em;
+  color: var(--hot);
+}
+.line-up:first-of-type h2 {
+  font-size: min(10.63vw, 18vh);
+}
+.line-up:first-of-type h2 span {
+  font-size: 0.53em;
+}
+.line-up p {
+  font: 460 clamp(16px, 1.45vw, 25px)/1.47 var(--sans);
+  letter-spacing: -0.032em;
+  max-width: 34ch;
+  margin: clamp(18px, 3.6vh, 46px) 0 0;
+  text-wrap: pretty;
+}
+.reel .depart,
+.actions {
+  margin-top: clamp(22px, 4.4vh, 54px);
+}
+.reel .depart {
+  gap: 14px;
+  font-size: 15px;
+}
+.reel .depart span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 500 23px/1 var(--sans);
+  transition: translate 0.2s;
+}
+.reel .depart:hover span {
+  translate: 0 5px;
+}
+.actions {
+  gap: 10px;
+}
+.reel .actions :is(a, button):first-child,
+.reel .skip-tour:hover {
+  background: var(--ink);
+  color: var(--first);
+  border-color: transparent;
+}
+.reel .actions :is(a, button):hover {
+  transform: translateY(-3px);
+}
+.frame-index {
+  font: 500 13px/1 var(--mono);
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+.frame-index b {
+  font-size: 21px;
+  letter-spacing: -0.05em;
+}
+.orbit-foot nav {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 4px;
+}
+.orbit-foot nav button {
+  position: relative;
+  width: clamp(42px, 4.9vw, 86px);
+  height: 44px;
+}
+.orbit-foot nav button:before,
+.orbit-foot nav button:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 3px;
+  opacity: 0.32;
+}
+.orbit-foot nav button:after {
+  opacity: 1;
+  scale: var(--amount, 0) 1;
+  transform-origin: left;
+}
+.orbit-foot nav button span {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -24px);
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  font: 500 10px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.orbit-foot nav button:is([aria-current], :hover, :focus-visible) span {
+  opacity: 1;
+}
+.orbit-foot nav:has(:hover) button:not(:hover) span {
+  opacity: 0;
+}
+.tour-buttons {
+  gap: 8px;
+}
+.tour-buttons button {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ink) 48%, transparent);
+  font-size: 20px;
+}
+.tour-buttons button:hover {
+  background: var(--ink);
+  color: var(--first);
+}
+.tour-buttons i {
+  width: 10px;
+  height: 13px;
+  border-inline: 3px solid currentColor;
+}
+.tour-buttons .paused i {
+  border: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  margin-left: 9px;
+}
+.reel.paused * {
+  animation-play-state: paused !important;
+}
+@media (max-aspect-ratio: 1/1) {
+  .reel .line-up {
+    width: 92%;
+    left: 4%;
+    top: 24.25%;
+    text-align: center;
+  }
+  .atmosphere svg,
+  .sparkle-field {
+    mask-image: linear-gradient(transparent 12%, #0001 28%, #000 46%);
+  }
+  .line-up h2,
+  .line-up:first-of-type h2 {
+    font-size: min(11.93vw, 8.8svh);
+    line-height: 1.01;
+  }
+  .line-up h2 span,
+  .line-up:first-of-type h2 span {
+    font-size: 0.81em;
+    margin-right: 0.24em;
+  }
+  .line-up br {
+    display: none;
+  }
+  .line-up p {
+    margin: 12px auto 0;
+    font-size: clamp(14px, min(3.65vw, 2.08svh), 21px);
+    max-width: 37ch;
+    line-height: 1.4;
+  }
+  .reel .depart,
+  .actions {
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .reel .depart {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .reel .depart span {
+    height: 26px;
+    width: 26px;
+    font-size: 16px;
+  }
+  .reel .actions :is(a, button) {
+    height: 37px;
+    font-size: 13px;
+    padding-inline: 15px;
+  }
+  .sunrise,
+  .stand-in,
+  .reel .actor-target {
+    top: 62.9%;
+    left: 50%;
+  }
+  .stand-in {
+    width: min(118.85vw, 68dvh);
+  }
+  .reel .actor-target {
+    width: 50%;
+    height: 35%;
+  }
+  .sunrise {
+    width: min(78vw, 47svh);
+  }
+  .orbit-foot nav button {
+    width: clamp(30px, 6vw, 48px);
+  }
+  .orbit-foot nav button span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .reel {
+    --gutter: 5vw;
+  }
+  .orbit-header {
+    top: max(15px, 2.8svh);
+  }
+  .orbit-foot {
+    bottom: max(15px, 2.8svh);
+  }
+  .reel .orbit-logo {
+    gap: 5px;
+    font-size: 20px;
+  }
+  .orbit-logo svg {
+    width: 25px;
+  }
+  .reel .skip-tour {
+    height: 37px;
+    font-size: 12px;
+    padding-inline: 12px;
+    gap: 5px;
+  }
+  .audio-cue {
+    width: 38px;
+    justify-content: center;
+    height: 38px;
+  }
+  .audio-cue span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .frame-index {
+    font-size: 10px;
+    gap: 0.32em;
+  }
+  .frame-index b {
+    font-size: 16px;
+  }
+  .orbit-foot nav {
+    left: 46.5%;
+    gap: 3px;
+  }
+  .orbit-foot nav button {
+    width: 6vw;
+  }
+  .tour-buttons {
+    gap: 5px;
+  }
+  .tour-buttons button {
+    height: 34px;
+    width: 34px;
+    font-size: 17px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .reel {
+    --gutter: 4vw;
+  }
+  .orbit-header {
+    top: 10px;
+  }
+  .orbit-foot {
+    bottom: 8px;
+  }
+  .line-up p {
+    font-size: 13px;
+    line-height: 1.25;
+    margin-top: 10px;
+  }
+  .reel .depart,
+  .actions {
+    margin-top: 10px;
+  }
+  .reel .depart span,
+  .reel .skip-tour,
+  .reel .actions :is(a, button),
+  .tour-buttons button {
+    height: 33px;
+    font-size: 12px;
+  }
+  .reel .actions :is(a, button) {
+    padding-inline: 10px;
+  }
+  .reel .depart span,
+  .tour-buttons button {
+    width: 33px;
+  }
+  .orbit-foot nav button span {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .orbit-header {
+    top: 10px;
+  }
+  .reel .line-up {
+    top: 24.8%;
+  }
+  .line-up p {
+    max-width: min(90vw, 45ch);
+    font-size: clamp(12px, 2.05svh, 14px);
+    margin-top: 7px;
+  }
+  .reel .depart,
+  .reel .actions {
+    margin-top: 10px;
+  }
+  .reel .actions :is(a, button) {
+    height: 33px;
+    font-size: 12px;
+    padding-inline: 12px;
+  }
+  .orbit-foot {
+    bottom: 9px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 395px) {
+  .orbit-header {
+    top: 6px;
+  }
+  .orbit-foot {
+    bottom: 2px;
+  }
+  .orbit-foot nav button {
+    height: 29px;
+  }
+  .reel .line-up {
+    top: 50.5%;
+  }
+  .reel .line-up h2 {
+    font-size: min(8vw, 13svh);
+  }
+  .line-up p {
+    font-size: 12px;
+    line-height: 1.26;
+    margin-top: 8px;
+  }
+  .reel .depart,
+  .actions {
+    margin-top: 8px;
+  }
+}
+
+.reel:not(.paused) .stand-in {
+  animation: gravity-free 5.4s infinite ease-in-out;
+}
+@keyframes gravity-free {
+  50% {
+    translate: 0 -1.2%;
+  }
+}

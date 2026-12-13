@@ -1,0 +1,105 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+
+const base = process.env.PREVIEW_URL || 'http://localhost:4321';
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+const failures = [];
+const chapters = ['Hello', 'Software', 'Music', 'Football', 'Writing'];
+async function open(options = {}, illustrated = false) {
+  const page = await browser.newPage(options);
+  page.on('pageerror', (error) => failures.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(response.url());
+  });
+  if (illustrated)
+    await page.addInitScript(() => {
+      delete window.WebGL2RenderingContext;
+    });
+  page.setDefaultTimeout(13000);
+  await page.goto(base);
+  return page;
+}
+async function check(page, index) {
+  await page.locator('.line-up[aria-label="' + chapters[index] + '"]:not([inert])').waitFor();
+  assert.equal(
+    await page.locator('.orbit-foot [aria-current]').getAttribute('aria-label'),
+    chapters[index],
+  );
+  for (const selector of ['.line-up:not([inert])', '.orbit-header', '.orbit-foot']) {
+    const b = await page.locator(selector).boundingBox();
+    assert.ok(
+      b.x >= -1 &&
+        b.x + b.width <= page.viewportSize().width + 1 &&
+        b.y >= 0 &&
+        b.y + b.height <= page.viewportSize().height,
+      selector + ' clipped',
+    );
+  }
+}
+async function navigate(page, index) {
+  await page.locator('.orbit-foot [data-jump="' + index + '"]').click();
+  await page.waitForFunction(
+    (n) => Math.abs(window.scrollY - (document.querySelector('.journey').offsetHeight * n) / 5) < 2,
+    index,
+  );
+  if (index < 5) await check(page, index);
+  else await page.locator('.reel').waitFor({ state: 'hidden' });
+}
+try {
+  const page = await open({ viewport: { width: 1366, height: 768 } });
+  await check(page, 0);
+  await page.mouse.move(900, 440);
+  await page.locator('.rolling canvas').waitFor();
+  await page.locator('.actor-target').click();
+  await page.mouse.wheel(0, 897);
+  await check(page, 1);
+  await page.mouse.wheel(0, -897);
+  await check(page, 0);
+  await page.locator('.depart').click();
+  await check(page, 1);
+  await page.keyboard.press('ArrowRight');
+  await check(page, 2);
+  await page.locator('.start-track').click();
+  await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0);
+  assert.equal(await page.locator('.audio-cue').innerText(), 'Pause Melody');
+  await page.locator('.audio-cue').click();
+  await page.locator('[data-pause-tour]').click();
+  await page.locator('.reel.paused').waitFor();
+  await navigate(page, 3);
+  await page.locator('[data-pause-tour]').click();
+  await navigate(page, 4);
+  await navigate(page, 5);
+  assert.ok(
+    await page.locator('#studio').evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 2),
+  );
+  await page.mouse.wheel(0, -897);
+  await check(page, 4);
+  await page.keyboard.press('Escape');
+  await page.locator('.reel').waitFor({ state: 'hidden' });
+  await page.close();
+  console.log('Scroll, reverse, keys, music, pause, jump controls and studio landing passed.');
+
+  for (const illustrated of [false, true]) {
+    const phone = await open(
+      { hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } },
+      illustrated,
+    );
+    await phone.locator('.depart').tap();
+    await check(phone, 1);
+    if (illustrated) assert.equal(await phone.locator('.rolling').count(), 0);
+    else await phone.locator('.rolling').waitFor();
+    for (const i of [2, 3, 4]) await navigate(phone, i);
+    await phone.locator('.line-up[aria-label=Writing] a').tap();
+    await phone.locator('.posts a').first().waitFor();
+    await phone.close();
+  }
+  console.log('Mobile navigation to the blog with WebGL on and off passed.');
+  const reduced = await open({ reducedMotion: 'reduce' });
+  assert.ok(await reduced.locator('.journey').isHidden());
+  assert.equal(await reduced.locator('#studio').evaluate((el) => el.offsetTop), 0);
+  await reduced.close();
+  assert.deepEqual(failures, []);
+  console.log('Reduced motion and resource checks passed.');
+} finally {
+  await browser.close();
+}

@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import '../styles/chapters.css';
 import { blogHost } from '../data/blog.mjs';
 const {
   title,
@@ -27,6 +28,17 @@ const links = [
   ['Music', home + '/music'],
   ['Contact', home + '/contact.html'],
 ];
+const chapter = bare
+  ? null
+  : blog
+    ? 'writing'
+    : path === '/projects/minerva-fc'
+      ? 'club'
+      : section === 'Music'
+        ? 'music'
+        : section === 'Work'
+          ? 'software'
+          : 'hello';
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -47,6 +59,13 @@ const person = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
@@ -95,15 +114,25 @@ const person = {
       })();
     </script>}
   </head>
-  <body>
+  <body data-chapter={chapter}>
     <a class="skip" href="#main">
       Skip to content
     </a>
     {!bare && (
       <header class="mast wrap">
         <a class="brand" href={home + '/'} aria-label="E. Angelo-Hyuwa, home">
-          <b>E.</b>
-          <span>Angelo-Hyuwa</span>
+          <svg
+            aria-hidden="true"
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+          >
+            <path d="M16 0v32M0 16h32M4.69 4.69l22.62 22.62m0-22.62L4.69 27.31" />
+          </svg>
+          Angelo
         </a>
         <nav aria-label="Main navigation">
           {links.map(([label, href]) => (

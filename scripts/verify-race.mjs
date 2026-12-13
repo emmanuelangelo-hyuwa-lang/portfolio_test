@@ -38,9 +38,21 @@ try {
   await p.locator('.race-passage .wrong').waitFor();
   assert.equal(
     await p.locator('.race-line').last().getAttribute('aria-valuenow'),
-    String(Math.floor(500 / text.length)),
+    String(Math.floor(600 / text.length)),
   );
+  assert.match(await p.locator('#race-tip').textContent(), /lead/);
+  async function checkBonus(expected) {
+    const [elapsed, progress] = await p.evaluate(() => [
+      parseFloat(document.querySelector('[data-clock]').textContent),
+      parseFloat(document.querySelector('.race-line').style.getPropertyValue('--progress')),
+    ]);
+    const bonus = (progress * text.length) / 100 - (elapsed * target) / 12;
+    assert.ok(Math.abs(bonus - expected) < 0.06, 'Unexpected rival advantage: ' + bonus);
+  }
+  await checkBonus(1);
   await p.keyboard.press('Backspace');
+  assert.equal(await p.locator('.wrong').count(), 0);
+  await checkBonus(0);
   await p.keyboard.type(text.slice(5), { delay: 21 });
   await p.locator('.race-result').waitFor();
   assert.match(await p.locator('[data-verdict]').innerText(), /^You won/);
@@ -49,6 +61,10 @@ try {
   await p.locator('[data-rematch]').click();
   assert.equal(await passage.textContent(), text);
   assert.equal(await field.inputValue(), '');
+  await p.keyboard.type('my codx ' + text.slice(8), { delay: 10 });
+  await p.locator('.race-result').waitFor();
+  assert.match(await p.locator('[data-stats]').innerText(), /99% accuracy.*1 missed key/);
+  await p.locator('[data-rematch]').click();
   await p.keyboard.type('my code');
   await p.locator('[data-reset]').click();
   assert.equal(await p.locator('[data-clock]').innerText(), '0.00s');

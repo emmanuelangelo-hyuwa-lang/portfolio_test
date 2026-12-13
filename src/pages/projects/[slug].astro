@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../../components/ChapterArt.astro';
 import Page from '../../layouts/Page.astro';
 import Picture from '../../components/Picture.astro';
 import ProjectEvidence from '../../components/ProjectEvidence.astro';
@@ -47,6 +48,7 @@ const demo = demos[p.slug];
         <p class="lede">{p.intro}</p>
       </div>
       <aside>
+        <ChapterArt scene={p.slug === 'minerva-fc' ? 'club' : 'software'} />
         <p class="eyebrow">Built with</p>
         <p>{p.stack}</p>
         {p.links.slice(0, 2).map(([label, href]) => (

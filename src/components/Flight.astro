@@ -16,6 +16,7 @@ const stations = [
   ['desk', 'Desk', 'M3 4h18v12H3zM8 20h8M12 16v4'],
   ['piano', 'Piano', 'M3 4h18v16H3zM9 4v16M15 4v16M8 5v8h2V5M14 5v8h2V5'],
   ['books', 'Books', 'M4 4v16M8 4v16M12 4v16M15 5l5 14'],
+  ['room', 'Room', 'M3 20V9l9-6 9 6v11h-7v-7h-4v7z'],
   ['club', 'Club', 'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM9 12l2 2 4-5'],
 ];
 ---
@@ -107,6 +108,12 @@ const stations = [
       <button data-step="1" aria-label="Next essay">
         →
       </button>
+    </div>
+    <div data-panel="room" hidden>
+      <button data-listen>
+        <span>Play Melody</span>
+      </button>
+      <a href="/about.html">About me ↗</a>
     </div>
     <div data-panel="club" hidden>
       <a href="/projects/minerva-fc">

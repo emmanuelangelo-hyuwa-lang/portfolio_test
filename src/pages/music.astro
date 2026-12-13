@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import { existsSync } from 'node:fs';
 import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
@@ -56,6 +57,7 @@ const performance = existsSync('public' + base + '.mp3'),
         </div>
       </div>
       <figure class="score">
+        <ChapterArt scene="music" />
         <a href={base + '.pdf'} aria-label="Read the full score PDF">
           <Picture
             name="score"

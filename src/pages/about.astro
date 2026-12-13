@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import Highlights from '../components/Highlights.astro';
@@ -31,12 +32,15 @@ import Highlights from '../components/Highlights.astro';
           Experience ↗
         </a>
       </div>
-      <Picture
-        name="portrait"
-        alt="Angelo in a green shirt"
-        sizes="(max-width: 680px) 65vw, 300px"
-        eager
-      />
+      <div class="portrait-frame">
+        <ChapterArt scene="hello" />
+        <Picture
+          name="portrait"
+          alt="Angelo in a green shirt"
+          sizes="(max-width: 680px) 65vw, 300px"
+          eager
+        />
+      </div>
     </div>
     <div class="stats">
       {[

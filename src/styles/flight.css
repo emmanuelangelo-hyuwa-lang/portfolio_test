@@ -346,3 +346,29 @@ html:has(#flight[open]) {
     }
   }
 }
+@media (max-width: 880px) {
+  #flight nav button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 760px) {
+  #flight nav button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 420px), (max-height: 550px) {
+  #flight nav button svg {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  #flight nav {
+    max-width: calc(100% - 130px);
+  }
+  #flight nav button {
+    padding-inline: clamp(2px, 1.6vw, 16px);
+  }
+}
+#flight button[data-listen].playing {
+  color: #16251e;
+}

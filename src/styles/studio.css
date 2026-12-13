@@ -403,20 +403,20 @@
   transition: opacity 0.18s;
 }
 [data-pin='work'] {
-  left: 37.52%;
-  top: 40.07%;
+  left: 54.81%;
+  top: 33.52%;
 }
 [data-pin='writing'] {
-  left: 38.87%;
-  top: 27.15%;
+  left: 40.39%;
+  top: 29.21%;
 }
 [data-pin='club'] {
-  left: 52.29%;
-  top: 67.19%;
+  left: 29.32%;
+  top: 36.97%;
 }
 [data-pin='piano'] {
-  left: 66.05%;
-  top: 47.66%;
+  left: 70.2%;
+  top: 42.42%;
 }
 .studio .turn {
   position: absolute;

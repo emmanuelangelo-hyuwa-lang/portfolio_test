@@ -34,20 +34,21 @@ const hull = '#185d5b',
 
 // Twin counter-rotating lift fans, mounted on opposite corners of the deck.
 function fan(parent, side) {
-  const mount = group(parent, side * 3.25, 0, -side * 3.25);
+  const mount = group(parent, side * 3.12, 0, -side * 3.12);
+  mount.scale.set(1, 0.91, 0.72);
   for (const direction of [-1, 1]) {
     rod(
       mount,
       navy,
       0.087,
-      [side * (-1 + direction * 0.42), -0.55, side * (1 + direction * 0.42)],
+      [side * (-1 + direction * 0.42), -0.55, side * (1.33 + direction * 0.42)],
       [0, 0.13, 0],
     );
     rod(
       mount,
       brass,
       0.035,
-      [side * (-1 + direction * 0.42), -0.21, side * (1 + direction * 0.42)],
+      [side * (-1 + direction * 0.42), -0.21, side * (1.33 + direction * 0.42)],
       [0, 0.25, 0],
     );
   }
@@ -98,6 +99,7 @@ function vine(parent, x, y, z, n, phase) {
 }
 function pennant(parent) {
   const mast = group(parent, -2.67, 3.91, 2.34);
+  mast.scale.set(0.8, 0.87, 0.71);
   cylinder(mast, navy, 0, 0.72, 0, 0.032, 1.44);
   cylinder(mast, copper, 0, 0.12, 0, 0.096, 0.4);
   sphere(mast, trim, 0, 1.44, 0, 0.072);
@@ -179,6 +181,7 @@ function hullDetails(parent, lights) {
 }
 export function airship(scene) {
   const ship = group(scene);
+  ship.scale.set(1.18, 1.2, 1.65);
   const lights = [];
   box(ship, navy, 0, -0.592, 0, 5.27, 0.59, 5.27, 0.152);
   box(ship, navy, 0, -0.929, 0, 4.84, 0.33, 4.84, 0.15);
@@ -200,7 +203,7 @@ export function airship(scene) {
     port = fan(ship, -1);
   const jetsGlow = [];
   for (const side of [-1, 1]) {
-    const jet = group(ship, side * 3.25, -0.26, -side * 3.25);
+    const jet = group(ship, side * 3.12, -0.26, -side * 3.12);
     cylinder(jet, copper, 0, -0.027, 0, 0.23, 0.087, 0.175);
     cylinder(jet, jets, 0, -0.084, 0, 0.165, 0.074, 0.146);
     const plume = new Sprite(

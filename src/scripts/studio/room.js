@@ -1,3 +1,4 @@
+import { room } from './dorm.js';
 import { keys, unit, depression } from './score.mjs';
 import {
   Color,
@@ -15,7 +16,6 @@ import {
   walnut,
   brass,
   ivory,
-  oak,
   group,
   box,
   paint,
@@ -34,91 +34,18 @@ import {
   flat,
 } from './objects.js';
 
-function room(parent, art) {
-  const g = group(parent);
-  // Raised wooden platform and staggered floorboards.
-  box(g, walnut, 0, -0.18, 0, 5.62, 0.33, 5.62, 0.09);
-  box(g, '#4b3028', 0, -0.32, 0, 5.4, 0.12, 5.4, 0.06);
-  const floor = ['#dfa067', '#e7ab75', '#d19460', '#e8ae76', '#e3a06a'];
-  for (let j = 0; j < 16; j++) {
-    const offset = ((j * 7) % 5) * 0.44 + 1.64;
-    for (let i = 0; i < 2; i++) {
-      const w = i ? 5.56 - offset : offset;
-      box(
-        g,
-        floor[(j * 3 + i) % 5],
-        i ? 2.78 - w / 2 : -2.78 + w / 2,
-        -0.03,
-        (j - 7.5) * 0.347,
-        w - 0.012,
-        0.08,
-        0.34,
-        0.009,
-      );
-    }
-  }
-  // Back and side walls, capped with wood.
-  box(g, '#fbe7be', 0, 1.96, -2.68, 5.58, 3.94, 0.2, 0.026);
-  box(g, '#acc2a0', -2.68, 1.96, 0.07, 0.2, 3.94, 5.37, 0.026);
-  for (const yaw of [0, pi / 2]) {
-    const wall = group(g, 0, 0, 0, yaw);
-    box(wall, walnut, 0.01, 3.94, -2.68, 5.61, 0.105, 0.26, 0.025);
-    box(wall, walnut, 2.74, 1.97, -2.68, 0.145, 3.96, 0.26, 0.02);
-    box(wall, walnut, 0.06, 0.107, -2.55, 5.32, 0.2, 0.085, 0.012);
-    shadow(wall, 0, 0.01, -2.45, 5.48, 1.2, 0.48);
-  }
-  box(g, walnut, -2.53, 1.99, -2.54, 0.105, 3.91, 0.105);
-  const window = group(g, 0.24, 2.62, -2.53);
-  box(window, '#523c31', 0, 0, 0, 4.26, 2.29, 0.13, 0.025);
-  const city = print(window, art.city, 0, 0, 0.07, 4.12, 2.14);
-  for (const sign of [-1, 1]) {
-    box(window, oak, sign * 2.1, 0, 0.085, 0.115, 2.25, 0.16, 0.015);
-    box(window, oak, 0, sign * 1.105, 0.085, 4.32, 0.105, 0.16, 0.015);
-  }
-  box(window, '#79503a', 0, 0, 0.098, 0.066, 2.145, 0.095);
-  box(window, oak, 0, -1.17, 0.12, 4.52, 0.11, 0.45, 0.023);
-  for (let i = 0; i < 3; i++)
-    box(window, '#cb8c51', 0, 1.055 - i * 0.068, 0.2, 4.25, 0.04, 0.135, 0.01).rotation.x = 0.27;
-  rod(window, walnut, 0.009, [1.93, 1, 0.205], [1.93, 0.34, 0.205]);
-  sphere(window, brass, 1.93, 0.34, 0.2, 0.035, 0.07, 0.035);
-  plant(g, 1.99, 1.51, -2.31, 0.44, '#d6653b');
-
-  // Woven rug and trim.
-  const rug = group(g, 0.23, 0.026, 0.33, -0.09);
-  box(rug, '#22534a', 0, 0, 0, 3.35, 0.029, 3.12, 0.012);
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 2; i++) {
-      box(rug, '#edbc73', s * (1.56 - 0.085 * i), 0.018, 0, 0.032, 0.005, 2.9 - 0.17 * i);
-      box(rug, '#edbc73', 0, 0.018, s * (1.45 - 0.085 * i), 3.15 - 0.17 * i, 0.005, 0.032);
-    }
-    for (let j = -18; j <= 18; j++) box(rug, ivory, j * 0.086, 0, s * 1.612, 0.044, 0.012, 0.12);
-  }
-  for (let i = 0; i < 3; i++) {
-    const trim = ring(rug, i === 1 ? '#daa561' : '#5e876c', 0, 0.017, 0, 0.88 - i * 0.074, 0.015);
-    trim.rotation.x = pi / 2;
-  }
-  return city;
-}
-
 function piano(parent, score) {
-  const g = group(parent, 0.41, 0, -1.98);
-  shadow(g, 0, 0.045, 0.27, 4.9, 1.98, 0.84);
+  const g = group(parent, 1.563, 0.329, -3.89);
   const piano = '#29282e',
     trim = '#433538';
-  box(g, piano, 0, 0.705, -0.12, 2.94, 1.36, 0.67, 0.045);
-  box(g, trim, 0, 1.414, -0.12, 3.03, 0.09, 0.74, 0.024);
-  box(g, brass, 0, 1.36, 0.222, 2.86, 0.026, 0.02);
-  box(g, piano, 0, 0.81, 0.41, 2.97, 0.115, 0.58, 0.024);
-  box(g, brass, 0, 0.795, 0.706, 2.91, 0.015, 0.01);
-  box(g, trim, 0, 0.1, 0.12, 2.9, 0.16, 0.4, 0.025);
+  box(g, piano, 0, 0.818, 0.176, 2.94, 0.129, 1.065, 0.023);
+  box(g, trim, 0, 0.922, -0.069, 2.94, 0.125, 0.55, 0.034);
+  box(g, brass, 0, 0.802, 0.712, 2.854, 0.011, 0.013);
   for (const s of [-1, 1]) {
-    const x = s * 1.41;
-    box(g, piano, x, 0.47, 0.56, 0.108, 0.86, 0.16, 0.029);
-    box(g, piano, x, 0.9, 0.415, 0.135, 0.18, 0.57, 0.035);
-    box(g, piano, x, 0.09, 0.255, 0.16, 0.145, 0.96, 0.025);
-    cylinder(g, brass, x, 0.036, 0.608, 0.069, 0.06);
+    box(g, piano, s * 1.407, 0.898, 0.426, 0.133, 0.152, 0.561, 0.024);
+    for (let k = 0; k < 6; k++)
+      box(g, brass, s * (0.996 + k * 0.058), 0.989, 0.063, 0.027, 0.009, 0.122);
   }
-  for (let i = -1; i <= 1; i++) box(g, brass, i * 0.14, 0.133, 0.413, 0.07, 0.043, 0.25, 0.02);
   // Original printed score on the music rest.
   const rest = group(g, 0, 1.3, 0.324);
   rest.rotation.x = -0.22;
@@ -161,31 +88,20 @@ function piano(parent, score) {
   }
   play(new Set());
 
-  const bench = group(g, 0, 0, 1.29);
+  const bench = group(parent, 1.725, 0, -1.608);
   shadow(bench, 0, 0.045, 0, 2.4, 1.24);
   for (const x of [-0.54, 0.54])
     for (const z of [-0.18, 0.18]) box(bench, black, x, 0.31, z, 0.09, 0.54, 0.09, 0.012);
   box(bench, trim, 0, 0.57, 0, 1.25, 0.11, 0.52, 0.023);
-  box(bench, '#853d2d', 0, 0.67, 0, 1.32, 0.145, 0.6, 0.07);
-  for (let x = -2; x <= 2; x++) cylinder(bench, '#532d27', x * 0.235, 0.743, 0, 0.022, 0.008);
+  box(bench, '#853d2d', 0, 0.701, 0, 1.21, 0.209, 0.53, 0.07);
+  for (let x = -2; x <= 2; x++) cylinder(bench, '#532d27', x * 0.235, 0.805, 0, 0.022, 0.008);
   batch(bench);
   return { object: g, play, keyboard, bench };
 }
 
-function workstation(parent, art) {
-  const wall = group(parent, -2.53, 0, 0, pi / 2);
-  const desk = group(wall, 0.11, 0);
-  shadow(desk, 0, 0.015, 0.66, 4.5, 2.15, 0.72);
-  box(desk, walnut, 0, 1.046, 0.61, 3.8, 0.135, 1.24, 0.035);
-  box(desk, oak, 0, 1.102, 0.61, 3.82, 0.065, 1.25, 0.026);
-  for (const x of [-1.74, 1.74])
-    for (const z of [0.14, 1.07]) box(desk, walnut, x, 0.52, z, 0.134, 1.04, 0.14, 0.016);
-  box(desk, '#754029', -1.35, 0.56, 0.58, 0.87, 0.95, 0.99, 0.04);
-  for (let i = 0; i < 3; i++) {
-    box(desk, oak, -1.35, 0.265 + i * 0.287, 1.083, 0.81, 0.253, 0.054, 0.022);
-    box(desk, walnut, -1.35, 0.3 + i * 0.287, 1.115, 0.22, 0.04, 0.04, 0.01);
-  }
-  const computer = group(desk, -0.16, 1.146, 0.43);
+function workstation(parent, art, wall) {
+  const desk = group(parent, -1.531, -0.057, -4.43);
+  const computer = group(desk, 0, 1.146, 0.43);
   box(computer, black, 0, 0.038, 0, 0.61, 0.055, 0.37, 0.022);
   box(computer, black, 0, 0.26, 0, 0.14, 0.42, 0.09, 0.025);
   box(computer, black, 0, 0.718, 0, 1.735, 1.005, 0.115, 0.055);
@@ -209,9 +125,9 @@ function workstation(parent, art) {
   cylinder(desk, '#fff0cd', 1.06, 1.28, 0.927, 0.13, 0.284);
   cylinder(desk, '#402427', 1.06, 1.425, 0.925, 0.105, 0.01);
   ring(desk, '#fff0cd', 1.19, 1.29, 0.928, 0.077, 0.025);
-  plant(desk, -1.45, 1.142, 0.51, 0.428, '#be5634');
-  // Jointed desk lamp.
-  const lamp = group(desk, 1.47, 1.14, 0.33);
+  // Jointed reading lamp.
+  const lamp = group(desk, -1.138, 1.14, 0.661);
+  lamp.rotation.y = pi * 0.61;
   cylinder(lamp, black, 0, 0.034, 0, 0.195, 0.068);
   rod(lamp, brass, 0.027, [0, 0.035, 0], [0.13, 0.8, 0]);
   rod(lamp, black, 0.034, [0.13, 0.8, 0], [-0.33, 1.142, 0.19]);
@@ -226,7 +142,7 @@ function workstation(parent, art) {
   lamp.add(bulb);
   bulb.position.set(-0.44, 0.793, 0.32);
 
-  const shelf = group(wall, 0.7, 2.776, 0);
+  const shelf = group(wall, 1.51, 2.943, 0.099);
   box(shelf, walnut, 0, 0, 0.246, 2.81, 0.085, 0.49, 0.016);
   for (const s of [-1, 1])
     rod(shelf, black, 0.029, [s * 1.03, -0.302, 0.01], [s * 1.03, -0.04, 0.42]);
@@ -284,7 +200,7 @@ function workstation(parent, art) {
     ).rotation.z = i % 2 ? 0.73 : -0.71;
   }
   // A framed club pennant using the original gold artwork.
-  const frame = group(wall, -1.621, 3.01, 0.07);
+  const frame = group(wall, -1.138, 3.26, 0.16);
   const emblem = group(frame, 0.406, 0, 0);
   emblem.scale.setScalar(0.76);
   box(emblem, walnut, 0, 0, 0, 1.13, 1.43, 0.104, 0.018);
@@ -304,7 +220,7 @@ function workstation(parent, art) {
     print(card, texture, 0, 0.044, 0.015, 0.971, i ? 0.633 : 0.55);
     sphere(card, '#c53c21', 0, 0.33, 0.043, 0.042);
   });
-  const chair = group(parent, -0.58, 0, 0.407, 1.93);
+  const chair = group(parent, -1.59, 0, -2.49, pi);
   shadow(chair, 0, 0.048, 0, 1.96, 1.77, 0.66);
   cylinder(chair, black, 0, 0.4, 0, 0.074, 0.52);
   for (let i = 0; i < 5; i++) {
@@ -317,20 +233,20 @@ function workstation(parent, art) {
   for (const s of [-1, 1])
     rod(chair, walnut, 0.034, [s * 0.41, 0.72, -0.3], [s * 0.41, 1.24, -0.48]);
   batch(chair);
+  batch(shelf);
   return { computer, library, frame, bulb, halo, lamp, screen, volumes, chair };
 }
 
 export function buildRoom(scene, art) {
   const model = group(scene);
-  const city = room(model, art);
+  const { city, sides, rail, lamp: readingLamp } = room(model, art);
   const instrument = piano(model, art.score);
   const { computer, library, frame, bulb, halo, lamp, screen, volumes, chair } = workstation(
     model,
     art,
+    sides[0],
   );
-  plant(model, 2.242, 0, -1.23, 0.895, '#c46a41');
-  plant(model, -1.71, 0, 2.23, 0.996, '#e8dcc0');
-  const ball = football(model, 1.77, 1.42, 0.288);
+  const ball = football(model, 0.172, 1.13, 0.267);
   for (const object of [computer, library, frame, ball, lamp]) batch(object);
   batch(model);
 
@@ -338,20 +254,20 @@ export function buildRoom(scene, art) {
     sun = new DirectionalLight(),
     windowLight = new PointLight();
   scene.add(sky, sun, windowLight);
-  sun.position.set(3.8, 7, 4.4);
+  sun.position.set(2.1, 8.3, 3.2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, {
-    left: -4.4,
-    right: 4.4,
-    bottom: -5,
-    top: 5,
+    left: -6.2,
+    right: 6.2,
+    bottom: -6,
+    top: 6,
     near: 0.1,
     far: 18,
   });
   sun.shadow.bias = -0.00035;
   sun.shadow.normalBias = 0.014;
-  windowLight.position.set(1.32, 2.8, -1.73);
+  windowLight.position.set(0.089, 3.1, -3.3);
   windowLight.distance = 5;
   function illuminate(night, texture) {
     city.material.map = texture;
@@ -367,6 +283,13 @@ export function buildRoom(scene, art) {
   }
   return {
     illuminate,
+    cutaway(camera) {
+      // Keep the lens side open in the miniature. Both walls meet again
+      // in the doorway view and on the close-ups inside the room.
+      sides[0].visible = camera.x > -3.11;
+      sides[1].visible = camera.x < 3.11;
+      rail.visible = Math.abs(camera.x) < 3.11 && camera.y < 4.5;
+    },
     screen,
     volumes,
     chair,
@@ -375,7 +298,7 @@ export function buildRoom(scene, art) {
     bench: instrument.bench,
     play: instrument.play,
     targets: {
-      lamp: [lamp],
+      lamp: [lamp, readingLamp],
       work: [computer],
       writing: [library],
       club: [ball, frame],

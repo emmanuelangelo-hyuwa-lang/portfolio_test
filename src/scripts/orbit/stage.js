@@ -27,13 +27,7 @@ function direct(actor, state) {
   const jump = Math.sin(stunt * pi);
   const board = (mobile ? 0.289 : 0.215) * wide;
   const musicX = board * Math.sin(t * 0.379 - 0.94);
-  let x,
-    y,
-    z,
-    scale,
-    pitch = 0,
-    yaw,
-    bank;
+  let x, y, z, scale, pitch, yaw, bank;
   if (p < 1.4) {
     const dive = smooth(p, 0.119, 0.786),
       fly = Math.sin(dive * pi);
@@ -44,30 +38,34 @@ function direct(actor, state) {
     yaw = -fly * 1.334;
     bank = fly * 1.034;
     scale = (mobile ? 0.96 : 0.827) * (1 + 0.153 * fly) * (1 - smooth(p, 0.34, 0.743));
-  } else if (p < 2.54) {
-    const launch = smooth(p, 1.38, 1.857);
-    const leave = smooth(p, 2.149, 2.573);
-    const sweep = Math.sin(launch * pi);
-    x = lerp(-0.458, musicX, launch) + leave * wide * 0.46;
-    y =
-      lerp(0.13, mobile ? 0.312 : -1.064, launch) +
-      sweep * (mobile ? 0.63 : -0.286) +
-      jump * 0.992 +
-      leave * 0.985;
-    z = -1.9 + launch * 2.66 + 2.863 * sweep;
-    yaw = -(1 - launch) * pi * 2;
-    bank = -pi * 2 * stunt + 0.22 * leave;
-    scale = launch * (mobile ? 0.65 : 0.504) * (1 - leave);
   } else if (p < 3.476) {
-    const land = smooth(p, 2.54, 2.886);
+    // A single reversible leap over the departing keys. The ball passes
+    // in front of the kit change, on a separate plane from the player.
+    const launch = smooth(p, 1.38, 1.857);
+    const sweep = Math.sin(launch * pi);
+    const jumpOff = smooth(p, 2.14, 2.55),
+      land = smooth(p, 2.55, 2.89);
+    const flight = (jumpOff + land) / 2;
     const out = smooth(p, 3.134, 3.476);
-    x = (mobile ? 0 : 0.204) * wide + 0.21 - 0.48 * out;
-    y = (mobile ? 0.144 : -0.072) + out * 0.41;
-    z = -3 * (1 - land) + 3.872 * out;
-    pitch = 0.041;
-    yaw = out * -1.21;
-    bank = out * 1.149;
-    scale = (0.901 + 0.037 * land) * (1 - smooth(out, 0.39, 1));
+    const height = Math.sin(flight * pi);
+    const startX = lerp(-0.458, musicX, launch);
+    const endX = (mobile ? 0 : 0.204) * wide + 0.21;
+    x = lerp(startX, 0, jumpOff) + endX * land - 0.48 * out;
+    y =
+      lerp(
+        lerp(0.13, mobile ? 0.312 : -1.064, launch) +
+          sweep * (mobile ? 0.63 : -0.286) +
+          jump * 0.992,
+        mobile ? 0.144 : -0.072,
+        flight,
+      ) +
+      height * 0.66 +
+      out * 0.41;
+    z = -1.9 + launch * 2.66 + 2.863 * sweep - 0.76 * flight - 1.24 * height + 3.872 * out;
+    pitch = 0.041 * flight;
+    yaw = -(1 - launch) * pi * 2 + 0.85 * height - out * 1.21;
+    bank = -pi * 2 * stunt + 0.33 * height + out * 1.149;
+    scale = launch * lerp(mobile ? 0.65 : 0.504, 0.938, flight) * (1 - smooth(out, 0.39, 1));
   } else {
     const arrive = smooth(p, 3.513, 3.862);
     // Swing up from behind the notebook and fly into the studio.
@@ -123,14 +121,23 @@ function dress(prop, index, state) {
     if (p >= 1.53) size = 0;
   } else if (index === 2) {
     const a = smooth(p, 1.417, 1.862);
-    const b = smooth(p, 2.09, 2.56);
-    prop.position.set(0, (mobile ? -1.116 : -2.089) - 1.39 * (1 - a) + b * 1.29, -3 * (1 - a));
+    const b = smooth(p, 2.09, 2.49);
+    prop.position.set(
+      0,
+      (mobile ? -1.116 : -2.089) - 1.39 * (1 - a) - b * 2.11,
+      -3 * (1 - a) - b * 2.62,
+    );
     prop.rotation.set(0.06 * my, 0.079 * mx, 0.048 + 0.694 * (1 - a) - 0.798 * b);
     size = a * (1 - b);
   } else if (index === 3) {
-    const a = smooth(p, 2.32, 2.519);
+    const a = smooth(p, 2.25, 2.495);
     const b = smooth(p, 3.132, 3.518);
-    prop.position.set((mobile ? 0 : 0.204) * wide - b * wide * 0.294, drift + b * 1.931, 1.731 * b);
+    const settle = smooth(p, 2.558, 2.835);
+    prop.position.set(
+      (mobile ? 0 : 0.204) * wide * settle - b * wide * 0.294,
+      drift * settle + b * 1.931,
+      1.731 * b,
+    );
     prop.rotation.set(my * 0.049, mx * 0.062, -0.061 + b * 1.731);
     size = a * (1 - b);
   } else {

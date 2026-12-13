@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 const links = [
   ['Email', 'kunate0@gmail.com', 'mailto:kunate0@gmail.com'],
@@ -18,16 +19,21 @@ const links = [
   section="Contact"
 >
   <div class="wrap inner">
-    <p class="eyebrow">
-      <span class="status-dot"></span> Based in Tokyo
-    </p>
-    <h1>
-      Get in <em>touch.</em>
-    </h1>
-    <p class="lede">
-      I’m open to SWE internships and research in physics or maths. Email is the easiest way to
-      reach me.
-    </p>
+    <header class="chapter-heading">
+      <div>
+        <p class="eyebrow">
+          <span class="status-dot"></span> Based in Tokyo
+        </p>
+        <h1>
+          Get in <em>touch.</em>
+        </h1>
+        <p class="lede">
+          I’m open to SWE internships and research in physics or maths. Email is the easiest way to
+          reach me.
+        </p>
+      </div>
+      <ChapterArt scene="hello" />
+    </header>
     <ul class="rows">
       {links.map(([label, name, href]) => (
         <li>

@@ -113,8 +113,8 @@ export function tour(model, audio, canvas) {
     const key = 'asdfghjk'.indexOf(e.key.toLowerCase());
     if (station === 'piano' && key >= 0 && !e.repeat) strike([60, 62, 64, 65, 67, 69, 71, 72][key]);
   });
-  return () => {
+  return (station = model.atPiano ? 'piano' : 'desk') => {
     dialog.showModal();
-    go(stops[model.atPiano ? 1 : 0]);
+    go(stops.find((stop) => stop.dataset.stop === station));
   };
 }

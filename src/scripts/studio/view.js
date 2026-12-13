@@ -19,10 +19,11 @@ const { clamp, lerp, degToRad } = MathUtils;
 // Aim, bearing, elevation, distance, and minimum vertical and horizontal framing.
 // The same physical camera can frame the whole ship or a single book.
 const shots = {
-  desk: [-2, 1.71, 0.01, 81, 9, 2.08, 2.03, 2.05],
-  piano: [0.41, 1.26, -1.68, 4, 14, 3.1, 2.48, 3.27],
-  books: [-2.22, 3.14, -0.59, 86, 1, 1.48, 1.38, 1.48],
-  club: [-2.39, 2.61, 1.6, 80, 4, 2.28, 2.93, 2.45],
+  desk: [-1.531, 1.808, -3.92, 4, 8, 2.08, 2.03, 2.05],
+  piano: [1.563, 1.589, -3.59, 4, 14, 3.1, 2.48, 3.27],
+  books: [-2.804, 3.31, -1.53, 86, 1, 1.48, 1.38, 1.48],
+  club: [-3.01, 2.86, 1.133, 80, 4, 2.28, 2.93, 2.45],
+  room: [0, 1.298, -2.63, 0, 19, 8.73, 9.03, 10.7],
 };
 // Leave a paint opportunity between the heavy mesh builds on slower phones.
 const breathe = () =>
@@ -54,6 +55,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
   const {
     targets,
     illuminate,
+    cutaway,
     play,
     screen,
     volumes,
@@ -72,7 +74,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
   await breathe();
   const audio = document.querySelector('#melody');
   const sheet = readScore(JSON.parse(audio?.dataset.notes ?? '[]'));
-  const animate = resident(scene, chair, ball, screen, keyboard, sheet);
+  const animate = resident(scene, chair, stool, ball, screen, keyboard, sheet);
   let manual = false,
     approaching = false,
     listening = false;
@@ -85,17 +87,17 @@ export async function mount(stage, gl, begin, cancelWalk) {
     [...stage.querySelectorAll('[data-pin]')].map((el) => [el.dataset.pin, el]),
   );
   const anchors = {
-    work: new Vector3(-2.0, 1.93, 0.04),
-    writing: new Vector3(-2.21, 3.27, -0.43),
-    piano: new Vector3(0.99, 1.38, -1.72),
-    club: new Vector3(1.95, 0.39, 1.13),
+    work: new Vector3(-1.6, 1.808, -3.92),
+    writing: new Vector3(-2.804, 3.31, -1.53),
+    piano: new Vector3(1.56, 1.49, -3.51),
+    club: new Vector3(-3.01, 3.25, 1.133),
   };
   controls.lamp = document.querySelector('[data-theme-toggle]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => reduced.matches || cover.classList.contains('still');
   let autoFollow = false,
-    goal = 43,
-    tilt = 28,
+    goal = 33,
+    tilt = 33,
     station,
     flight,
     raf,
@@ -116,7 +118,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
     lastProjected = null;
     wake();
   }
-  const outside = () => [0, 1.4, 0, goal, tilt, 40, 10.77, 11.67];
+  const outside = () => [0, 1.52, 0, goal, tilt, 44, 14.03, 15.32];
   // Shift the lens inside the full canvas. This keeps the entire airframe visible
   // as it crosses the original boundaries of its place on the homepage.
   let offset = 0,
@@ -146,21 +148,26 @@ export async function mount(stage, gl, begin, cancelWalk) {
         ? -55
         : audio.currentTime * 1000
       : undefined;
-    const { position: focus, seated } = animate(elapsed, view[5], ms, station === 'piano', cue);
+    const {
+      position: focus,
+      seated,
+      ready: seatedFrame,
+    } = animate(elapsed, view[5], ms, station === 'piano', cue);
 
     const [x, y, z, yaw, pitch, distance, height, width] = view;
     // Ease the camera in the same space as the desk and rug. Rotation still
     // works while following. The flight dialog always owns its own framing.
     const k = station ? 0 : MathUtils.smoothstep(magnification, 0, 1);
     const bench = k * seated;
-    // Move the bench behind the lens when looking through the player's eyes.
-    stool.position.z = 1.29 + 1.47 * keyView;
+    // Look down the aisle, then arc over the pianist’s shoulder as he sits.
+    const aisle = MathUtils.smoothstep(focus.z, -2.3, -0.32) * k;
+    stool.visible = distance > 4;
     const portrait = MathUtils.smoothstep(1 - camera.aspect, 0, 0.62) * keyView;
     const cx = lerp(x, focus.x + 0.064, k) + 0.026 * bench,
       cy = lerp(y, focus.y + 0.226, k) + 0.077 * bench + portrait * 0.26,
       cz = lerp(z, focus.z + 0.081, k) - 0.548 * bench - portrait * 0.16;
-    const phi = degToRad(yaw + 27 * bench),
-      theta = degToRad(pitch - 12 * k + 20 * bench + keyView * 34 - portrait * 11);
+    const phi = degToRad(lerp(yaw, 8 + yaw * 0.13, k) + 44 * bench - 12 * aisle),
+      theta = degToRad(lerp(pitch, 25, k) + 18 * bench + keyView * 34 - portrait * 11);
     const eyeDistance = distance * (1 - 0.47 * portrait);
     camera.near = Math.max(0.037, eyeDistance * 0.05);
     camera.fov =
@@ -170,7 +177,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
       camera.zoom = lerp(1, scale, offset);
       camera.setViewOffset(w, h, -dx * offset, -dy * offset, w, h);
     } else {
-      camera.zoom = 1 + 1.78 * k + 0.48 * bench + 0.012 * portrait;
+      camera.zoom = 1 + 2.58 * k + 0.45 * bench - 0.34 * aisle + 0.012 * portrait;
       if (portrait) {
         // Keep the keyboard just above the controls on tall phones.
         const { width: w, height: h } = canvas;
@@ -183,8 +190,9 @@ export async function mount(stage, gl, begin, cancelWalk) {
       cz + eyeDistance * Math.cos(phi) * Math.cos(theta),
     );
     camera.lookAt(cx, cy, cz);
+    cutaway(camera.position);
     renderer.render(scene, camera);
-    if (approaching && !flight && seated === 1 && (!station || keyView === 1)) {
+    if (approaching && !flight && seatedFrame && (station !== 'piano' || keyView === 1)) {
       // Commit the seated frame before the audio clock and key events start.
       begin();
     }
@@ -227,7 +235,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
       !lost &&
       !document.hidden &&
       ((visible && magnification !== Number(following)) ||
-        (station === 'piano' && (keyView > 0 || listening) && !still()) ||
+        ((station === 'room' || (station === 'piano' && (keyView > 0 || listening))) && !still()) ||
         flight ||
         (notes.active && (station || visible)) ||
         (!station && visible && !still()))
@@ -272,7 +280,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
         flight = null;
       }
     }
-    if ((!station || flight) && !still()) {
+    if ((!station || station === 'room' || station === 'piano' || flight) && !still()) {
       elapsed += Math.min(now - last, 80) / 1000;
       plane.animate(elapsed);
     }
@@ -294,8 +302,8 @@ export async function mount(stage, gl, begin, cancelWalk) {
     wake();
   }
   function turn(x, y) {
-    goal = clamp(x, 13, 77);
-    tilt = clamp(y, 16, 39);
+    goal = clamp(x, -55, 67);
+    tilt = clamp(y, 16, 56);
     if (!station) fly(outside(), 340);
   }
   const updateTheme = async () => {
@@ -392,12 +400,13 @@ export async function mount(stage, gl, begin, cancelWalk) {
       return listening;
     },
     visit(name) {
-      if (name !== 'piano') cancelWalk();
+      if (name !== 'piano' && name !== 'room') cancelWalk();
       follow(false);
       magnification = 0;
       const first = !station;
       mark(null);
       station = name;
+      if (name === 'room') resetContents();
       if (name !== 'piano') keyView = 0;
       if (first) {
         offset = 1;
@@ -454,6 +463,8 @@ export async function mount(stage, gl, begin, cancelWalk) {
       } else if (station === 'books') {
         const index = volumes.findIndex((book) => ray.intersectObject(book, true).length);
         if (index >= 0) return { index };
+      } else if (station === 'room') {
+        return;
       } else if (
         station === 'desk'
           ? ray.intersectObject(screen).length
@@ -475,7 +486,7 @@ export async function mount(stage, gl, begin, cancelWalk) {
       if (delta) turn(goal + delta * 16, tilt);
       else {
         follow(false);
-        turn(43, 28);
+        turn(33, 33);
       }
     },
     keys(active) {

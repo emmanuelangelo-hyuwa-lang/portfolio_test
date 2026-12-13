@@ -176,6 +176,20 @@ import { notes } from '../data/melody.mjs';
         work.hidden = !!model;
       }));
   }
+  async function visitRoom() {
+    if (location.hash !== '#room') return;
+    document.querySelector('#studio').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (!enabled) return;
+    await load();
+    if (launch && location.hash === '#room' && !dialog.open) launch('room');
+  }
+  if (document.readyState === 'complete') visitRoom();
+  else window.addEventListener('load', visitRoom, { once: true });
+  window.addEventListener('hashchange', visitRoom);
+  dialog.addEventListener('close', () => {
+    if (location.hash === '#room')
+      history.replaceState(history.state, '', location.pathname + location.search);
+  });
   if (enabled) {
     const approach = new IntersectionObserver(
       ([entry]) => {

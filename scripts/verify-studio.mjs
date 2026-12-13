@@ -86,7 +86,7 @@ try {
     initial,
   );
   const dark = page.waitForResponse((r) => r.url().endsWith('/studio/night.webp'));
-  await page.mouse.click(...point(0.449, 0.341));
+  await page.mouse.click(...point(0.384, 0.35));
   await dark;
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await checkAudio(page, true);
@@ -156,11 +156,11 @@ try {
   }
   await tour.keyboard.press('ArrowRight');
   assert.equal(await flight.getAttribute('data-at'), 'piano');
-  await flight.locator('[data-listen]').click();
+  await flight.locator('[data-panel=piano] [data-listen]').click();
   await tour.waitForFunction(() => document.querySelector('#melody').currentTime > 1.2);
   await tour.keyboard.press('a');
   assert.ok(await tour.locator('#melody').evaluate((el) => el.paused));
-  await flight.locator('[data-listen]').click();
+  await flight.locator('[data-panel=piano] [data-listen]').click();
   await tour.waitForFunction(() => !document.querySelector('#melody').paused);
   await tour.mouse.click(683, 520);
   assert.ok(await tour.locator('#melody').evaluate((el) => el.paused));

@@ -170,15 +170,15 @@ function paint({ p, i, u, arc, mobile }) {
   controls.forEach((btn, j) => btn.style.setProperty('--amount', clamp(p - j + 1)));
   lines.forEach((el, j) => {
     const delta = p - j;
-    const fade = j === 2 && delta < 0 ? 0.176 : 0.282;
+    const fade = j === 2 || (j === 3 && delta < 0) ? 0.163 : 0.282;
     const opacity = 1 - smooth((Math.abs(delta) - 0.18) / fade);
     el.inert = opacity < 0.15;
     if (el.inert) return;
     const d = Math.sign(delta) * (1 - opacity);
     el.style.opacity = opacity;
     const angle = [-7, 4, 0, -11, 7][j] * d;
-    const slide = [-12, 42, 0, -52, 18][j] * d;
-    const rise = [-46, -3, -67, 8, 44][j] * d;
+    const slide = [-12, 42, 0, -25, 18][j] * d;
+    const rise = [-46, -3, -18, 8, 44][j] * d;
     el.style.transform =
       'translate(' +
       slide +
@@ -198,7 +198,8 @@ function paint({ p, i, u, arc, mobile }) {
     (i % 2 ? -9 : 9) * arc +
     'deg)';
 }
-let lastPosition = -1,
+let landing,
+  lastPosition = -1,
   pageProgress = 0;
 function update(now) {
   frame = 0;
@@ -221,12 +222,13 @@ function update(now) {
     paused || Math.abs(goal - position) < 0.001 || (goal === 5 && window.scrollY > distance + 8);
   position = snap ? goal : position + (goal - position) * (1 - Math.exp(-dt * 25));
   if (position >= 5) {
-    reel.hidden = true;
+    reel.hidden = !landing;
     studio.style.removeProperty('translate');
     shown = false;
     lastPosition = -1;
     return;
   }
+  landing?.cancel();
   reel.hidden = false;
   shown = true;
   const p = paused ? Math.min(4, Math.round(position)) : position;
@@ -443,9 +445,37 @@ track.querySelector('[data-forward]').addEventListener('click', () => jump(activ
 function skip(e) {
   e.preventDefault();
   cancelSettle();
-  position = 5;
+  position = goal = 5;
   window.scrollTo({ top: distance, behavior: 'instant' });
   studio.querySelector('a').focus({ preventScroll: true });
+  // Reuse the final circular reveal without scrolling through every chapter.
+  // Leave the studio controls live underneath, even during the handoff.
+  if (
+    !paused &&
+    e.currentTarget === track.querySelector('.skip-tour') &&
+    reel.animate &&
+    !landing
+  ) {
+    const center = width > height ? '68% 50%' : '50% 63%';
+    reel.inert = true;
+    landing = reel.animate(
+      [
+        { clipPath: 'circle(110% at ' + center + ')' },
+        { clipPath: 'circle(0% at ' + center + ')' },
+      ],
+      { duration: 460, easing: 'cubic-bezier(.5,.02,.19,1)', fill: 'forwards' },
+    );
+    function complete() {
+      const effect = landing;
+      landing = null;
+      reel.inert = false;
+      reel.hidden = goal === 5;
+      effect.oncancel = null;
+      effect.cancel();
+    }
+    landing.onfinish = landing.oncancel = complete;
+  }
+  request();
 }
 track.querySelector('.skip-tour').addEventListener('click', skip);
 document.querySelector('a.skip').addEventListener('click', (e) => {

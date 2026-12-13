@@ -1,0 +1,435 @@
+/* Every destination carries its chapter's ink, light and a transparent
+   render from the same camera. The reading pages don't need WebGL. */
+body[data-chapter] {
+  --light: #c3b4ff;
+  --signal: #784adc;
+  --bg: #fffbf3;
+  --ink: #221a39;
+  --muted: #574f68;
+  --line: color-mix(in srgb, var(--ink) 19%, transparent);
+  --panel: color-mix(in srgb, var(--bg), var(--light) 17%);
+  --hl: color-mix(in srgb, var(--bg), var(--light) 58%);
+  --hl-strong: color-mix(in srgb, var(--bg), var(--light) 84%);
+  --plate: var(--panel);
+  --accent: color-mix(in srgb, var(--signal), var(--ink) 44%);
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      ellipse 62% 34rem at 86% 0,
+      color-mix(in srgb, var(--light) 55%, transparent),
+      transparent
+    ),
+    linear-gradient(color-mix(in srgb, var(--light) 19%, transparent), transparent 38rem), var(--bg);
+}
+body[data-chapter='software'] {
+  --light: #ffce51;
+  --signal: #e65531;
+}
+body[data-chapter='writing'] {
+  --light: #ffaba0;
+  --signal: #ce3431;
+}
+body[data-chapter='club'] {
+  --light: #73d198;
+  --signal: #008066;
+}
+body[data-chapter='music'] {
+  --light: #adb2ff;
+  --signal: #573abc;
+}
+:root[data-theme='dark'] body[data-chapter] {
+  --bg: #151326;
+  --ink: #fff6e4;
+  --muted: #c4bbd4;
+  --light: color-mix(in srgb, var(--signal) 42%, #28213e);
+  --accent: color-mix(in srgb, var(--signal) 24%, #fff);
+}
+[data-chapter] .mast {
+  min-height: 5.8rem;
+  border: 0;
+  gap: 1rem;
+}
+[data-chapter] .mast .brand {
+  font: 840 1.42rem/1 var(--sans);
+  letter-spacing: -0.067em;
+  gap: 0.48rem;
+}
+.mast .brand svg {
+  color: var(--signal);
+}
+[data-theme='dark'] .mast .brand svg {
+  color: var(--accent);
+}
+[data-chapter] .mast nav {
+  gap: 0.18rem;
+}
+[data-chapter] .mast nav a {
+  padding-inline: clamp(0.62rem, 1.4vw, 1.42rem);
+  text-decoration: none;
+  letter-spacing: -0.025em;
+  background: transparent;
+  border-radius: 3rem;
+}
+[data-chapter] .mast nav a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+[data-chapter] .mast nav a:not([aria-current]):hover {
+  background: var(--hl);
+}
+[data-chapter] .theme {
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+[data-chapter] .inner {
+  padding-top: clamp(2rem, 4vw, 4.4rem);
+}
+[data-chapter] h1 {
+  letter-spacing: -0.071em;
+}
+[data-chapter] :is(h1, h2) em {
+  font: italic 400 1.03em/0.93 var(--serif);
+  letter-spacing: -0.036em;
+  padding: 0;
+  background: none;
+}
+.chapter-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33%;
+  gap: 2vw;
+  align-items: center;
+  margin: 0 0 clamp(2.5rem, 5vw, 5.5rem);
+}
+.chapter-heading h1 {
+  margin-top: 0.13em;
+  font-size: clamp(3.8rem, 8.5vw, 8.45rem);
+}
+.chapter-heading .lede {
+  margin-top: 1.35rem;
+}
+.chapter-heading .eyebrow::before {
+  content: '';
+  width: 1.85rem;
+  height: 2px;
+  background: var(--signal);
+}
+.chapter-heading .eyebrow:has(.status-dot)::before {
+  display: none;
+}
+.chapter-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.32;
+  isolation: isolate;
+  pointer-events: none;
+  justify-self: center;
+  --center: 30.3%;
+  --up: 41%;
+}
+.chapter-art[data-scene='writing'] {
+  --center: 29%;
+  --up: 51%;
+}
+.chapter-art[data-scene='club'] {
+  --center: 70.4%;
+  --up: 51%;
+}
+.chapter-art[data-scene='hello'] {
+  --center: 59%;
+  --up: 56%;
+}
+.chapter-art[data-scene='music'] {
+  --center: 50%;
+  --up: 58%;
+}
+.chapter-art img {
+  max-width: none;
+  position: absolute;
+  width: 164%;
+  height: auto;
+  left: calc(50% - var(--center) * 1.64);
+  top: calc(50% - var(--up) * 1.353);
+}
+.chapter-art[data-scene='music'] img {
+  width: 119%;
+  left: -9%;
+  top: -28%;
+}
+.chapter-art span {
+  z-index: -1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border-top: 1px solid #fff8e4ab;
+  background: linear-gradient(158deg, #fff9db7a, transparent 74%);
+}
+.chapter-art span::before,
+.chapter-art span::after {
+  content: '';
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  background: var(--signal);
+  clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 38%);
+  top: 14%;
+  left: 4%;
+}
+.chapter-art span::after {
+  left: 93%;
+  top: 54%;
+  width: 6%;
+  background: var(--ink);
+}
+[data-chapter] main {
+  overflow-x: clip;
+}
+[data-chapter] .club-plates,
+[data-chapter] .case-photo img,
+[data-chapter] .score picture,
+[data-chapter] .player {
+  border-radius: 1.12rem;
+  overflow: hidden;
+}
+[data-chapter] .rows a {
+  letter-spacing: -0.025em;
+}
+[data-chapter] .rows a:hover {
+  background: transparent;
+  color: var(--accent);
+}
+[data-chapter] .rows .arrow {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 2.6rem;
+  text-align: center;
+}
+[data-chapter] .rows a:hover .arrow {
+  color: var(--bg);
+  background: var(--ink);
+}
+[data-chapter] .case-head aside {
+  border-left: 0;
+  padding-block: 0;
+}
+.case-head .chapter-art {
+  width: min(66%, 12rem);
+  margin: 0 auto 1.5rem;
+}
+.article-head {
+  position: relative;
+}
+.article-head .chapter-art {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: min(15vw, 13rem);
+}
+.portrait-frame {
+  position: relative;
+  justify-self: center;
+}
+.portrait-frame .chapter-art {
+  position: absolute;
+  width: 52%;
+  left: -29%;
+  bottom: -2rem;
+  z-index: 1;
+}
+.portrait-frame picture {
+  border-radius: 48% 48% 1.2rem 1.2rem;
+  overflow: hidden;
+}
+.score {
+  position: relative;
+}
+.score .chapter-art {
+  width: 63%;
+  aspect-ratio: 2.32;
+  margin: -2rem auto -0.5rem;
+  z-index: 1;
+}
+[data-chapter] :is(.primary, .stamp) {
+  border-radius: 4rem;
+  box-shadow: 0 3px var(--ink);
+}
+@media (max-width: 1190px) {
+  .article-head .chapter-art {
+    position: relative;
+    float: right;
+    left: auto;
+    margin-left: 1.2rem;
+    width: 18%;
+  }
+}
+@media (max-width: 760px) {
+  [data-chapter] .mast {
+    gap: 0.35rem;
+    min-height: 0;
+    padding-top: 1.2rem;
+  }
+  [data-chapter] .mast nav a {
+    padding-inline: clamp(0.36rem, 1.96vw, 1rem);
+    font-size: clamp(0.72rem, 3.38vw, 0.88rem);
+    min-height: 2.34rem;
+  }
+  .chapter-heading {
+    grid-template-columns: 1fr 30%;
+    gap: 0.75rem;
+  }
+  .chapter-heading h1 {
+    font-size: clamp(3.1rem, 9vw, 4.6rem);
+  }
+  .chapter-heading .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.045em;
+  }
+  .case-head aside {
+    position: relative;
+    padding-right: 30%;
+  }
+  .case-head .chapter-art {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 28%;
+    max-width: 9rem;
+  }
+  .score .chapter-art {
+    width: 55%;
+    margin-top: 0;
+  }
+  .chapter-heading:has(.lede) {
+    row-gap: 0.875rem;
+  }
+  .chapter-heading:has(.lede) > div:first-child {
+    display: contents;
+  }
+  .chapter-heading:has(.lede) .eyebrow {
+    align-self: end;
+  }
+  .chapter-heading:has(.lede) h1 {
+    align-self: start;
+    margin: 0;
+  }
+  .chapter-heading:has(.lede) .chapter-art {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .chapter-heading .lede {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  [data-chapter] .rows a > h2 {
+    font-size: min(5.2vw, 1.95rem);
+  }
+  .portrait-frame .chapter-art {
+    left: -6%;
+  }
+  .portrait-frame {
+    margin-bottom: 1.6rem;
+  }
+}
+@media (max-width: 540px) {
+  .chapter-heading {
+    grid-template-columns: minmax(0, 1fr) 34%;
+  }
+  .chapter-heading h1 {
+    font-size: clamp(2.48rem, 10.4vw, 3.47rem);
+  }
+  .chapter-heading .eyebrow::before {
+    display: none;
+  }
+  .chapter-heading .chapter-art {
+    margin-top: 1.1rem;
+  }
+  .article-head .chapter-art {
+    width: 24%;
+  }
+}
+
+/* Navigation stays native, including history, downloads and modified clicks. */
+@media (prefers-reduced-motion: no-preference) {
+  .mast {
+    view-transition-name: mast;
+  }
+  .mast nav a[aria-current] {
+    position: relative;
+    isolation: isolate;
+    background: none;
+  }
+  .mast nav a[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3rem;
+    background: var(--ink);
+    z-index: -1;
+    view-transition-name: selected-link;
+  }
+  .chapter-art img,
+  .reel.rolling:not([hidden]) .cinema {
+    view-transition-name: emmanuel;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.52s;
+    animation-timing-function: cubic-bezier(0.19, 0.83, 0.18, 1);
+  }
+  ::view-transition-old(root) {
+    animation: page-away 0.34s ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.48s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+  ::view-transition-image-pair(emmanuel) {
+    isolation: isolate;
+  }
+  ::view-transition-old(emmanuel),
+  ::view-transition-new(emmanuel) {
+    height: 100%;
+    object-fit: contain;
+  }
+  @keyframes page-away {
+    to {
+      opacity: 0;
+      transform: translateY(-1.3%) scale(0.987);
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(2.25%) scale(1.012);
+    }
+  }
+  .mast .brand svg,
+  .mast a,
+  .rows a,
+  .rows a .arrow,
+  .textlink,
+  .cover-link a {
+    transition:
+      color 0.23s,
+      background-color 0.24s,
+      transform 0.36s cubic-bezier(0.22, 0.72, 0.28, 1);
+  }
+  .mast .brand:hover svg {
+    transform: rotate(90deg);
+  }
+  .mast nav a:active,
+  .rows a:active {
+    transform: scale(0.982);
+  }
+  /* Also ease in after a change of origin (the production blog host). */
+  [data-chapter] .inner {
+    animation: settle-page 0.48s cubic-bezier(0.19, 0.8, 0.2, 1);
+  }
+  @keyframes settle-page {
+    from {
+      opacity: 0.27;
+      translate: 0 15px;
+    }
+  }
+}

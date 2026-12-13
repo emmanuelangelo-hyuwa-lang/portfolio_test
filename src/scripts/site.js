@@ -83,3 +83,31 @@ document.addEventListener('copy', (e) => {
   e.clipboardData.setData('text/html', html);
   e.preventDefault();
 });
+
+// Warm an internal page when there is intent to open it. Never delay a click
+// or prefetch external links, downloads or assets such as the résumé.
+if (!navigator.connection?.saveData) {
+  const warmed = new Set();
+  function warm(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (
+      url.origin !== location.origin ||
+      url.pathname === location.pathname ||
+      !/^\/(?:$|(?:projects|about|contact|experience|honours|journal)\.html$|music$|(?:projects|articles)\/[\w-]+(?:\.html)?$)/.test(
+        url.pathname,
+      ) ||
+      warmed.has(url.pathname)
+    )
+      return;
+    warmed.add(url.pathname);
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'document';
+    hint.href = url.href;
+    document.head.append(hint);
+  }
+  document.addEventListener('pointerover', warm);
+  document.addEventListener('focusin', warm);
+}

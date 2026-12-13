@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 import groups from '../data/honours.json';
 ---
@@ -9,10 +10,15 @@ import groups from '../data/honours.json';
   description="Science competitions, olympiads, scholarships and exam results from my school years in Nigeria."
 >
   <div class="wrap inner">
-    <p class="eyebrow">School record / Nigeria</p>
-    <h1>
-      Honours<em>.</em>
-    </h1>
+    <header class="chapter-heading">
+      <div>
+        <p class="eyebrow">School record / Nigeria</p>
+        <h1>
+          Honours<em>.</em>
+        </h1>
+      </div>
+      <ChapterArt scene="writing" />
+    </header>
     <div class="stats">
       {[
         ['1550', 'SAT · 800 Math, 750 Reading & Writing'],

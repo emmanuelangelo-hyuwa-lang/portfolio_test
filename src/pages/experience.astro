@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 const roles = [
   [
@@ -68,10 +69,15 @@ const roles = [
   path="/experience.html"
 >
   <div class="wrap inner">
-    <p class="eyebrow">Experience</p>
-    <h1>
-      Work &amp; <em>service.</em>
-    </h1>
+    <header class="chapter-heading">
+      <div>
+        <p class="eyebrow">Experience</p>
+        <h1>
+          Work &amp; <em>service.</em>
+        </h1>
+      </div>
+      <ChapterArt scene="software" />
+    </header>
     <div class="record">
       {roles.map(([org, role, date, description, link]) => (
         <section>

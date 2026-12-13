@@ -32,13 +32,18 @@ html:has(#sprint[open]) {
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  background: transparent;
+  container: race / size;
+}
+.race-sky {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(ellipse 80% 75% at 14% 105%, #ff9149, transparent),
     radial-gradient(ellipse at 32% 67%, #ffe788, #ffcb46 75%);
-  container: race / size;
 }
 #sprint::backdrop {
-  background: #ffcb46;
+  background: transparent;
 }
 #sprint :where(h2, p) {
   margin: 0;
@@ -283,34 +288,56 @@ html:has(#sprint[open]) {
   border-radius: 2px;
   text-decoration: underline;
 }
-.race-passage [data-rival] {
-  position: relative;
+.race-passage .extra {
+  background: #ff7869;
+  border-radius: 3px;
+  box-shadow: inset 0 -3px #b81c38;
 }
-.race-passage [data-rival]::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  width: 0.52em;
-  height: 0.35em;
-  transform: translateX(-50%);
-  background: #ff8052;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-.race-passage .next {
-  position: relative;
-}
-.race-passage .next::before {
-  content: '';
+.race-flag,
+.race-pen {
   position: absolute;
   top: 0;
-  height: 1.17em;
+  left: 0;
+  font: 500 clamp(17px, 1.77vw, 30px)/1 var(--mono);
+  pointer-events: none;
+  transition: transform 84ms linear;
+}
+.race-flag {
+  margin: -0.39em 0 0 0.04em;
+  width: 0.52em;
+  height: 0.35em;
+  background: #ff8052;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition-duration: 106ms;
+}
+.race-pen {
+  margin-left: -0.07em;
   width: 0.11em;
-  left: -0.07em;
+  height: 1.17em;
+  border-radius: 0.1em;
   background: #ffca46;
 }
-#sprint[data-phase='ready'] .race-board:focus-within .next::before {
+.race-flag.wrap-line,
+.race-pen.wrap-line {
+  transition: none;
+}
+#sprint[data-phase='ready'] .race-board:focus-within .race-pen {
   animation: pulse-caret 1.1s steps(2, end) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sprint[data-phase='running'] .race-line div {
+    transition: width 76ms linear;
+  }
+  .race-result,
+  #sprint[data-phase='ready'] .race-board {
+    animation: bring-in 0.32s cubic-bezier(0.19, 0.85, 0.34, 1);
+  }
+}
+@keyframes bring-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem) scale(0.98);
+  }
 }
 @keyframes pulse-caret {
   50% {
@@ -441,6 +468,8 @@ html:has(#sprint[open]) {
     padding-bottom: 0.55em;
     margin-bottom: 0.6em;
   }
+  .race-pen,
+  .race-flag,
   .race-passage,
   .race-board textarea {
     font-size: 16px;
@@ -499,6 +528,8 @@ html:has(#sprint[open]) {
   .race-board {
     padding: 9px 11px;
   }
+  .race-pen,
+  .race-flag,
   .race-passage,
   .race-board textarea {
     font-size: 16px;

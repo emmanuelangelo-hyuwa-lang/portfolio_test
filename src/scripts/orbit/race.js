@@ -1,3 +1,4 @@
+import { measure } from './pace.mjs';
 import history from '../../data/typing.json';
 
 const passages = [
@@ -35,12 +36,29 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     letters,
     started,
     finished,
-    correct,
+    run,
     strikes,
     mistakes;
   let raf, lastDraw, origin, previousModel, marker, finishTime, typed;
+  let closing = false;
+  const pen = find('.race-pen'),
+    flag = find('.race-flag');
+  function point(node, index) {
+    const letter = letters[index];
+    node.hidden = !letter;
+    if (!letter) return;
+    const row = letter.offsetTop;
+    // Glide within the line. Reset horizontally on a wrap.
+    node.classList.toggle('wrap-line', node.dataset.row !== String(row));
+    node.dataset.row = row;
+    node.style.transform = 'translate3d(' + letter.offsetLeft + 'px,' + row + 'px,0)';
+  }
   const resize = new ResizeObserver(() => {
     previousModel = null;
+    if (dialog.open && !finished) {
+      point(pen, run.pointer);
+      point(flag, started === null ? -1 : marker);
+    }
   });
   const challenge = {
     i: 1,
@@ -65,7 +83,7 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     tracks[index].setAttribute('aria-valuenow', Math.floor(percent));
   }
   function update(ms) {
-    const cursor = Math.min(text.length, ms / msPerChar);
+    const cursor = Math.min(text.length, ms / msPerChar + run.penalty);
     challenge.race.cursor = cursor;
     lane(0, cursor);
     clock.textContent = seconds(ms);
@@ -74,8 +92,9 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
       letters[marker]?.removeAttribute('data-rival');
       if (started !== null) letters[rival]?.setAttribute('data-rival', '');
       marker = rival;
+      point(flag, started === null ? -1 : marker);
     }
-    const gap = correct - rival;
+    const gap = run.position - rival;
     lead.textContent =
       started === null
         ? 'Ready'
@@ -86,15 +105,15 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
             : Math.abs(gap) +
               (Math.abs(gap) === 1 ? ' key' : ' keys') +
               (gap > 0 ? ' ahead' : ' behind');
-    speed.textContent = ms >= 800 ? Math.round((correct * 12000) / ms) : '0';
+    speed.textContent = ms >= 800 ? Math.round((run.credit * 12000) / ms) : '0';
   }
   function finish(ms) {
     finished = true;
     finishTime = performance.now();
-    const diff = text.length * msPerChar - ms;
+    const diff = run.credit * msPerChar - ms;
     const won = diff > 0;
-    const wpm = (text.length * 12000) / ms;
-    const accuracy = Math.round(100 * (1 - mistakes / Math.max(text.length, strikes)));
+    const wpm = (run.credit * 12000) / ms;
+    const accuracy = Math.round(100 * Math.max(0, 1 - mistakes / Math.max(1, strikes)));
     const tie = wpm.toFixed(2) === target.toFixed(2);
     const margin = Math.abs(diff) < 10 ? 'less than 0.01s' : seconds(Math.abs(diff));
     const verdict = tie
@@ -105,7 +124,14 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     find('h2 span').textContent = tie ? 'finish!' : won ? 'win!' : 'race!';
     find('[data-verdict]').textContent = verdict;
     find('.race-score strong').textContent = wpm.toFixed(2);
-    find('[data-stats]').textContent = seconds(ms) + ' · ' + accuracy + '% accuracy';
+    find('[data-stats]').textContent =
+      seconds(ms) +
+      ' · ' +
+      accuracy +
+      '% accuracy' +
+      (run.penalty
+        ? ' · ' + run.penalty + (run.penalty === 1 ? ' missed key' : ' missed keys')
+        : '');
     dialog.dataset.phase = 'finished';
     results.hidden = false;
     find('[data-rematch]').focus({ preventScroll: true });
@@ -119,10 +145,10 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     challenge.race.cheer = 0;
     find('h2 em').textContent = 'Can you';
     find('h2 span').textContent = 'beat me?';
-    strikes = mistakes = correct = 0;
+    strikes = mistakes = 0;
+    run = measure(text, '');
     typed = field.value = '';
-    field.removeAttribute('aria-invalid');
-    field.maxLength = text.length;
+    field.maxLength = text.length * 2;
     results.hidden = true;
     dialog.dataset.phase = 'ready';
     find('#race-copy').textContent = text;
@@ -132,7 +158,7 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
       return node;
     });
     passage.replaceChildren(...letters);
-    letters[0].className = 'next';
+    point(pen, 0);
     lane(1, 0);
     update(0);
     hint(prompt);
@@ -150,7 +176,7 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
       e.preventDefault();
   });
   function onInput(e) {
-    if (finished || !dialog.open || e.isComposing) return;
+    if (closing || finished || !dialog.open || e.isComposing) return;
     const now = performance.now();
     const value = field.value.toLowerCase();
     // Composition may emit a final input and a compositionend for the same edit.
@@ -165,25 +191,25 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     const end = field.selectionEnd;
     const inserted = e.data?.length ?? 0;
     if (inserted) {
+      const before = value.slice(0, Math.max(0, end - inserted));
       strikes += inserted;
-      for (let i = Math.max(0, end - inserted); i < end; i++) {
-        if (value[i] !== text[i]) mistakes++;
-      }
+      const prior = measure(text, before).penalty;
+      mistakes += Math.min(
+        inserted,
+        Math.max(0, measure(text, value.slice(0, end)).penalty - prior),
+      );
     }
-    correct = 0;
-    while (correct < value.length && value[correct] === text[correct]) correct++;
-    const wrong = correct < value.length;
-    field.setAttribute('aria-invalid', String(wrong));
+    run = measure(text, value, end);
     for (let i = 0; i < letters.length; i++) {
-      const style = i < value.length ? (value[i] === text[i] ? 'right' : 'wrong') : '';
-      const cls = style + (i === end ? ' next' : '');
+      const cls = run.marks[i] ?? '';
       if (letters[i].className !== cls) letters[i].className = cls;
     }
-    hint(wrong ? 'Fix the red letters to advance.' : 'Every space counts.');
-    lane(1, correct);
+    point(pen, run.pointer);
+    hint(run.penalty ? 'Typos give me a lead. Backspace to undo.' : 'Every space counts.');
+    lane(1, run.position);
     const ms = Math.max(1, now - started);
-    if (correct === text.length) {
-      update(ms);
+    update(ms);
+    if (run.position === text.length) {
       finish(ms);
     }
   }
@@ -196,18 +222,15 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
   });
   field.addEventListener('selectionchange', () => {
     if (!field.value || !dialog.open) return;
-    passage.querySelector('.next')?.classList.remove('next');
-    letters[field.selectionEnd]?.classList.add('next');
+    run.pointer = measure(text, typed, field.selectionEnd).pointer;
+    point(pen, run.pointer);
   });
   field.addEventListener('blur', () => {
     if (!finished) hint('Tap the text to type.');
   });
   field.addEventListener('focus', () => {
     if (started === null) hint(prompt);
-    else
-      hint(
-        correct < field.value.length ? 'Fix the red letters to advance.' : 'Every space counts.',
-      );
+    else hint(run.penalty ? 'Typos give me a lead. Backspace to undo.' : 'Every space counts.');
   });
 
   // Time the rival from the monotonic clock, independent of render speed.
@@ -216,7 +239,7 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     raf = requestAnimationFrame(frame);
     if (now - lastDraw < 30) return;
     lastDraw = now;
-    if (started !== null && !finished) update(Math.max(0, now - started));
+    if (started !== null && !finished && !closing) update(Math.max(0, now - started));
     const model = getModel();
     if (!model) {
       modelBox.classList.remove('animated');
@@ -241,8 +264,49 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     dialog.style.height = (viewport?.height ?? innerHeight) + 'px';
     dialog.style.top = (viewport?.offsetTop ?? 0) + 'px';
   }
+  // Move the existing keyboard between its two camera framings. The canvas
+  // remains live, so a visitor can type while the controls are arriving.
+  function fly(back) {
+    if (still() || !canvas.animate) return;
+    const duration = back ? 335 : 540;
+    const options = {
+      duration,
+      easing: 'cubic-bezier(.22,.76,.18,1)',
+      direction: back ? 'reverse' : 'normal',
+    };
+    const { left, top, width, height } = modelBox.getBoundingClientRect();
+    const w = innerWidth,
+      h = innerHeight;
+    const phone = w <= h;
+    const dx = (phone ? 0.5 : 0.303) * w - left - width / 2;
+    const dy = (phone ? 0.296 : 0.408) * h - top - height / 2;
+    const oldSize = phone
+      ? Math.min(0.573, (w / h) * 1.194) * 0.935
+      : Math.min(1, (w / h) * 0.633) * 0.85;
+    const ratio = (oldSize * h) / Math.min(1.51 * height, width * 1.42);
+    const shift = 'translate(' + dx + 'px,' + dy + 'px) rotate(-1.4deg) scale(' + ratio + ')';
+    const move = canvas.animate([{ transform: shift }, { transform: 'none' }], options);
+    find('.race-sky').animate([{ opacity: 0 }, { opacity: 1 }], options);
+    for (const node of dialog.querySelectorAll('.race-bar,.race-task,.race-lanes')) {
+      node.animate(
+        [
+          { opacity: 0, transform: 'translateY(30px) scale(.965)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        options,
+      );
+    }
+    return move.finished.catch(() => {});
+  }
+  async function exit() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    await fly(true);
+    dialog.close();
+  }
   function open() {
     if (dialog.open) return;
+    closing = false;
     prepare();
     previousModel = null;
     origin = performance.now();
@@ -250,9 +314,11 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     modelBox.append(canvas);
     dialog.showModal();
     resize.observe(modelBox);
+    resize.observe(passage);
     fit();
     reset();
-    raf = requestAnimationFrame(frame);
+    frame(origin);
+    fly(false);
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
     window.addEventListener('resize', fit);
@@ -270,7 +336,11 @@ export function setupRace({ canvas, getModel, prepare, restore, still }) {
     if (location.hash === '#race')
       window.history.replaceState(null, '', location.pathname + location.search);
   });
-  find('[data-exit]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    exit();
+  });
+  find('[data-exit]').addEventListener('click', exit);
   find('[data-reset]').addEventListener('click', reset);
   find('[data-rematch]').addEventListener('click', reset);
   find('[data-next]').addEventListener('click', () => {

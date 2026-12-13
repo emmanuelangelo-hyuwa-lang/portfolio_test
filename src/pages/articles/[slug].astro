@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../../components/ChapterArt.astro';
 import Page from '../../layouts/Page.astro';
 import { posts } from '../../data/blog.mjs';
 export function getStaticPaths() {
@@ -29,6 +30,7 @@ const schema = {
       ← All writing
     </a>
     <header class="article-head">
+      <ChapterArt scene="writing" />
       <p class="eyebrow">
         {p.date} · {p.readingMinutes} min read
       </p>

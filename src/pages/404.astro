@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 ---
 
@@ -9,11 +10,16 @@ import Page from '../layouts/Page.astro';
   noindex
 >
   <div class="wrap inner">
-    <p class="eyebrow">404 / Page not found</p>
-    <h1>
-      Lost <em>page.</em>
-    </h1>
-    <p class="lede">I couldn’t find that address.</p>
+    <header class="chapter-heading">
+      <div>
+        <p class="eyebrow">404 / Page not found</p>
+        <h1>
+          Lost <em>page.</em>
+        </h1>
+        <p class="lede">I couldn’t find that address.</p>
+      </div>
+      <ChapterArt scene="hello" />
+    </header>
     <div class="actions">
       <a class="primary" href="https://www.hyuwa.dev/">
         Back to the homepage →

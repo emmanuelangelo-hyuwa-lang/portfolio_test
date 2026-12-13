@@ -1,0 +1,8 @@
+---
+const { scene } = Astro.props;
+---
+
+<div class="chapter-art" data-scene={scene} aria-hidden="true">
+  <span></span>
+  <img src={'/assets/orbit/' + scene + '.webp'} alt="" width="1920" height="1200" />
+</div>

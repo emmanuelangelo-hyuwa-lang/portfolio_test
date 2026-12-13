@@ -151,15 +151,16 @@ function pitch(world, redraw) {
   batch(shield);
   batch(world);
   return ({ t, phase, kick, action, wide, mobile }) => {
-    const incoming = MathUtils.smoothstep(-phase, 0.261, 0.505);
+    const approach = MathUtils.smoothstep(phase, -0.75, -0.495);
+    const incoming = 1 - MathUtils.smoothstep(phase, -0.442, -0.165);
     const shot = action < 1.16 ? Math.sin((pi * action) / 1.16) ** 3 : 0;
-    const zoom = Math.max(shot, incoming * 0.81);
+    const zoom = Math.max(shot, incoming);
     holder.position.set(
-      -1.213 + zoom * ((mobile ? 0 : -wide * 0.204) + 1.213),
-      -0.983 + 0.109 * Math.sin(t * 2.94) + zoom * 1.04 + kick * 0.198,
-      1.12 + zoom * 2.69,
+      -1.213 * (1 - zoom) - shot * (mobile ? 0 : wide * 0.204) + (1 - approach) * wide * 0.49,
+      -0.983 + 0.109 * Math.sin(t * 2.94) + zoom * 1.04 + incoming * 0.23 + kick * 0.198,
+      1.12 + zoom * 2.69 + incoming * 0.49,
     );
-    holder.scale.setScalar(1 + zoom * (mobile ? 7.49 : 5.12));
+    holder.scale.setScalar(1 + incoming * 2.26 + shot * (mobile ? 7.49 : 5.12));
     ball.rotation.set(
       0.42 + t * 0.153 + shot * 3.3,
       phase * 7 + t * 0.373 + shot * 1.45,

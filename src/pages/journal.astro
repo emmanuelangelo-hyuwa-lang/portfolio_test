@@ -1,4 +1,5 @@
 ---
+import ChapterArt from '../components/ChapterArt.astro';
 import Page from '../layouts/Page.astro';
 import { posts } from '../data/blog.mjs';
 ---
@@ -11,10 +12,15 @@ import { posts } from '../data/blog.mjs';
   blog
 >
   <div class="wrap inner">
-    <p class="eyebrow">Angelo’s notebook</p>
-    <h1>
-      Field <em>notes.</em>
-    </h1>
+    <header class="chapter-heading">
+      <div>
+        <p class="eyebrow">Angelo’s notebook</p>
+        <h1>
+          <em>Field</em> notes.
+        </h1>
+      </div>
+      <ChapterArt scene="writing" />
+    </header>
     <ul class="rows posts">
       {posts.map((p) => (
         <li>

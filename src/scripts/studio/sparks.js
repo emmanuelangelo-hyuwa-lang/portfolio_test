@@ -56,7 +56,7 @@ export function sparks(keyboard) {
         live = true;
         const x = spark.userData.x;
         spark.position.set(x + 0.056 * Math.sin(t * 5 + x * 8), 0.975 + 0.85 * t, 0.532);
-        spark.scale.setScalar(0.21 + 0.088 * Math.sin(t * 7));
+        spark.scale.setScalar(0.139 + 0.065 * Math.sin(t * 7));
         spark.material.opacity = 1 - t * t;
       }
     },

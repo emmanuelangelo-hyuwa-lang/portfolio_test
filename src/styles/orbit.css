@@ -783,9 +783,10 @@
     pointer-events: auto;
   }
   .reel .act-0 h2 {
-    margin-top: 16vh;
+    margin-top: 16.6vh;
     line-height: 0.9;
-    font-size: min(26vw, 40vh);
+    font-size: min(17.65vw, 26.8vh);
+    white-space: nowrap;
     text-align: center;
     letter-spacing: -0.073em;
     position: relative;
@@ -952,12 +953,12 @@
     top: 26%;
   }
   .reel .act-0 h2 {
-    font-size: min(25vw, 12.7svh);
+    font-size: min(16vw, 10.4svh);
     line-height: 0.91;
   }
   .reel .act-0 h2 span {
     display: block;
-    font-size: 0.446em;
+    font-size: 0.52em;
     line-height: 1.1;
     transform: rotate(-5deg);
     color: var(--hot);

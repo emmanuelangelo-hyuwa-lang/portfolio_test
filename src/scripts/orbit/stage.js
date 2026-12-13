@@ -38,12 +38,12 @@ function direct(actor, state) {
     const dive = smooth(p, 0.119, 0.786),
       fly = Math.sin(dive * pi);
     x = lerp((mobile ? 0 : 0.089) * wide, (mobile ? 0 : -0.213) * wide - 0.514, dive) - fly * 0.72;
-    y = lerp(mobile ? -0.368 : -0.888, mobile ? 0.273 * state.height : 0.26, dive) + fly * 0.883;
+    y = lerp(mobile ? -0.368 : -1.204, mobile ? 0.273 * state.height : 0.26, dive) + fly * 0.883;
     z = fly * 2.734 + dive * 1.254;
     pitch = -0.01 + fly * 0.27;
     yaw = -fly * 1.334;
     bank = fly * 1.034;
-    scale = (mobile ? 0.96 : 0.887) * (1 + 0.153 * fly) * (1 - smooth(p, 0.34, 0.743));
+    scale = (mobile ? 0.96 : 0.827) * (1 + 0.153 * fly) * (1 - smooth(p, 0.34, 0.743));
   } else if (p < 2.54) {
     const launch = smooth(p, 1.38, 1.857);
     const leave = smooth(p, 2.149, 2.573);

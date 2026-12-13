@@ -1,3 +1,4 @@
+import { keys, unit, depression } from './score.mjs';
 import {
   Color,
   DirectionalLight,
@@ -127,14 +128,6 @@ function piano(parent, score) {
     box(half, ivory, 0, 0, 0, 0.401, 0.536, 0.018);
     print(half, score, 0, 0, 0.011, 0.397, 0.53);
   }
-  const keys = [];
-  const unit = 2.66 / 35;
-  let x = -1.33;
-  for (let note = 24; note < 84; note++) {
-    const sharp = [1, 3, 6, 8, 10].includes(note % 12);
-    keys.push({ note, sharp, x: sharp ? x : x + unit * 0.5 });
-    if (!sharp) x += unit;
-  }
   batch(g);
   // All 60 keys are one instanced draw. Matrix changes depress the played keys.
   const keyboard = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), keys.length);
@@ -156,10 +149,10 @@ function piano(parent, score) {
       glow.position.set(sounding.x, 1.05, 0.56);
       keyGlow.position.x = sounding.x;
     }
-    keys.forEach(({ note, sharp, x }, i) => {
+    keys.forEach(({ note, sharp, x, y, z }, i) => {
       const pressed = active.has(note);
       matrix.makeScale(sharp ? 0.046 : unit - 0.006, 0.063, sharp ? 0.263 : 0.465);
-      matrix.setPosition(x, (sharp ? 0.962 : 0.9) - (pressed ? 0.038 : 0), sharp ? 0.374 : 0.466);
+      matrix.setPosition(x, y - (pressed ? depression : 0), z);
       keyboard.setMatrixAt(i, matrix);
       keyboard.setColorAt(i, tint.set(pressed ? '#53ffba' : sharp ? '#14131c' : '#fff7e0'));
     });
@@ -175,7 +168,8 @@ function piano(parent, score) {
   box(bench, trim, 0, 0.57, 0, 1.25, 0.11, 0.52, 0.023);
   box(bench, '#853d2d', 0, 0.67, 0, 1.32, 0.145, 0.6, 0.07);
   for (let x = -2; x <= 2; x++) cylinder(bench, '#532d27', x * 0.235, 0.743, 0, 0.022, 0.008);
-  return { object: g, play, keyboard };
+  batch(bench);
+  return { object: g, play, keyboard, bench };
 }
 
 function workstation(parent, art) {
@@ -373,6 +367,7 @@ export function buildRoom(scene, art) {
     chair,
     ball,
     keyboard: instrument.keyboard,
+    bench: instrument.bench,
     play: instrument.play,
     targets: {
       lamp: [lamp],

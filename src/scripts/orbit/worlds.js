@@ -32,7 +32,8 @@ function cosmos(world) {
   batch(orbit);
   batch(sunshine);
   batch(world);
-  return ({ t }) => {
+  return ({ t, mobile }) => {
+    sunshine.position.y = mobile ? 1.69 : 0.427;
     planet.rotation.set(0.32 + 0.18 * Math.sin(t), 0, 0.51);
     orbit.rotation.set(
       0.23 + 0.08 * Math.cos(0.68 * t),

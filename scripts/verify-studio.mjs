@@ -85,16 +85,20 @@ try {
   await dark;
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await checkAudio(page);
-  await page.waitForFunction(
-    (start) => document.querySelector('[data-pin=club]').style.left !== start,
-    initial,
-  );
+  await page.locator('.stage.following').waitFor();
+  assert.equal(await lens.getAttribute('aria-pressed'), 'true');
+  await page.waitForFunction(() => document.querySelector('#melody').currentTime > 2.6);
+  await lens.click();
+  await page.locator('.stage.following').waitFor({ state: 'detached' });
+  assert.equal(await lens.getAttribute('aria-pressed'), 'false');
   await page.locator('.hero-actions [data-listen]').click();
   assert.ok(await page.locator('#melody').evaluate((a) => a.paused));
   await page.locator('[data-pin=work]').click();
   await page.waitForURL('**/projects.html');
   await page.close();
-  console.log('3D rendering, drag, reset, lamp, piano playback, auto-turn and work link passed.');
+  console.log(
+    '3D rendering, drag, reset, lamp, piano playback, automatic and manual camera and work link passed.',
+  );
 
   const mobile = { viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce' };
   const phone = await open(mobile);

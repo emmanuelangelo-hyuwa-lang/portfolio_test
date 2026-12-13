@@ -7,7 +7,8 @@ const tempo = tracks.flat().filter((e) => e.type === 'setTempo');
 if (tempo.length !== 1) throw new Error('Recheck the piano animation against the new tempo map');
 const msPerTick = tempo[0].microsecondsPerBeat / (1000 * header.ticksPerBeat);
 export const notes = [];
-for (const track of tracks) {
+// Right and left hands overlap in pitch. Preserve the two recorded parts.
+for (const [index, track] of tracks.entries()) {
   const held = new Map();
   let ticks = 0;
   for (const e of track) {
@@ -15,8 +16,10 @@ for (const track of tracks) {
     const time = Math.round(ticks * msPerTick);
     if (e.type === 'noteOn') held.set(e.noteNumber, time);
     if (e.type === 'noteOff' && held.has(e.noteNumber)) {
-      notes.push([e.noteNumber, held.get(e.noteNumber), time]);
+      notes.push([e.noteNumber, held.get(e.noteNumber), time, index === 1 ? 1 : 0]);
       held.delete(e.noteNumber);
     }
   }
 }
+
+notes.sort((a, b) => a[1] - b[1] || a[0] - b[0]);

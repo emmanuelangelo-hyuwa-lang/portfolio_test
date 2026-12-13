@@ -72,30 +72,8 @@ import { notes } from '../data/melody.mjs';
   const audio = document.querySelector('#melody');
   const buttons = document.querySelectorAll('[data-listen]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const intervals = JSON.parse(audio.dataset.notes);
-  let model,
-    animation,
-    previous = '';
-  function tick() {
-    const ms = audio.currentTime * 1000;
-    const active = new Set();
-    if (
-      model &&
-      !audio.paused &&
-      !motion.matches &&
-      !stage.closest('.cover').classList.contains('still') &&
-      !document.hidden
-    ) {
-      for (const [note, start, end] of intervals)
-        if (ms >= start && ms < end - 34) active.add(note);
-      animation = requestAnimationFrame(tick);
-    }
-    const key = [...active].join();
-    if (previous !== key) model?.keys(active);
-    previous = key;
-  }
+  let model;
   function sync() {
-    cancelAnimationFrame(animation);
     const playing = !audio.paused;
     model?.listen(playing);
     const label = (playing ? 'Pause' : 'Play') + ' Melody';
@@ -104,7 +82,6 @@ import { notes } from '../data/melody.mjs';
       button.querySelector('span').textContent = label;
       if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', label);
     }
-    tick();
   }
   for (const button of buttons) {
     button.hidden = false;
@@ -181,7 +158,10 @@ import { notes } from '../data/melody.mjs';
     });
     studio.addEventListener('pointermove', load, { once: true });
     studio.addEventListener('focusin', load, { once: true });
-    audio.addEventListener('play', load, { once: true });
+    // The intro shares this recording. It doesn't need the room renderer.
+    audio.addEventListener('play', () => {
+      if (stage.getBoundingClientRect().top < innerHeight && !motion.matches) load();
+    });
     for (const button of tools.querySelectorAll('button')) {
       button.addEventListener('click', async () => {
         await load();

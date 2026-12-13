@@ -70,8 +70,9 @@ export function box(parent, finish, x, y, z, w, h, d, r = 0) {
   const geo = r ? new RoundedBoxGeometry(w, h, d, 1, r) : new BoxGeometry(w, h, d);
   return add(parent, geo, finish, x, y, z);
 }
+const unitSphere = new SphereGeometry(1, 20, 14);
 export function sphere(parent, finish, x, y, z, w, h = w, d = w) {
-  const mesh = add(parent, new SphereGeometry(1, 20, 14), finish, x, y, z);
+  const mesh = add(parent, new BufferGeometry().copy(unitSphere), finish, x, y, z);
   mesh.scale.set(w, h, d);
   return mesh;
 }
@@ -126,7 +127,11 @@ export function batch(parent) {
   parent.updateWorldMatrix(true, true);
   const inv = parent.matrixWorld.clone().invert();
   const parts = objects.map((obj) => {
-    const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry;
+    // Preserve shared vertices instead of expanding every triangle. Each
+    // primitive owns its geometry, so it can be transformed in place.
+    const geo = obj.geometry;
+    if (!geo.index)
+      geo.setIndex(Array.from({ length: geo.attributes.position.count }, (_, i) => i));
     geo.applyMatrix4(inv.clone().multiply(obj.matrixWorld));
     const colors = new Float32Array(geo.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) obj.material.color.toArray(colors, i);

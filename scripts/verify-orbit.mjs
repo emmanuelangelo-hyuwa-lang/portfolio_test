@@ -70,6 +70,7 @@ async function navigate(page, index) {
 try {
   const page = await open({ viewport: { width: 1366, height: 768 } });
   await check(page, 0);
+  assert.match(await page.locator('.act-0 h2').innerText(), /Hey, I’m\s*Emmanuel/);
   await page.mouse.move(900, 440);
   await page.locator('.rolling canvas').waitFor();
   await page.locator('.actor-target').click();
@@ -93,6 +94,8 @@ try {
   await page.locator('.start-track').click();
   await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0);
   assert.equal(await page.locator('.audio-cue').innerText(), 'Pause Melody');
+  // Playing the intro must not boot a second offscreen WebGL renderer.
+  assert.equal(await page.locator('.stage.rendered,.stage.loading').count(), 0);
   await page.locator('.audio-cue').click();
   await page.locator('[data-pause-tour]').click();
   await page.locator('.reel.paused').waitFor();

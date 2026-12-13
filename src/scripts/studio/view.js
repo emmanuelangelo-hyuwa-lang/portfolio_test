@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { image } from './objects.js';
 import { buildRoom } from './room.js';
+import { score as readScore } from './score.mjs';
 import { resident } from './resident.js';
 import { sparks } from './sparks.js';
 import { airship } from './airship.js';
@@ -23,6 +24,10 @@ const shots = {
   books: [-2.22, 3.14, -0.59, 86, 1, 1.48, 1.38, 1.48],
   club: [-2.39, 2.61, 1.6, 80, 4, 2.28, 2.93, 2.45],
 };
+// Leave a paint opportunity between the heavy mesh builds on slower phones.
+const breathe = () =>
+  globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
+
 export async function mount(stage, gl) {
   const canvas = gl.canvas;
   const renderer = new WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
@@ -45,16 +50,32 @@ export async function mount(stage, gl) {
     image('/assets/club-720.webp'),
     image('/assets/projects/cup-720.webp'),
   ]);
-  const { targets, illuminate, play, screen, volumes, chair, ball, keyboard } = buildRoom(scene, {
+  const {
+    targets,
+    illuminate,
+    play,
+    screen,
+    volumes,
+    chair,
+    ball,
+    keyboard,
+    bench: stool,
+  } = buildRoom(scene, {
     city,
     score,
     crest,
     club,
     cup,
   });
-  const animate = resident(scene, chair, ball, screen);
+  await breathe();
+  const audio = document.querySelector('#melody');
+  const sheet = readScore(JSON.parse(audio?.dataset.notes ?? '[]'));
+  const animate = resident(scene, chair, ball, screen, keyboard, sheet);
+  let manual = false,
+    listening = false;
   const notes = sparks(keyboard);
   const desktop = screen.material.map;
+  await breathe();
   const plane = airship(scene);
   plane.animate(0);
   const controls = Object.fromEntries(
@@ -69,7 +90,7 @@ export async function mount(stage, gl) {
   controls.lamp = document.querySelector('[data-theme-toggle]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => reduced.matches || cover.classList.contains('still');
-  let autoTurn = false,
+  let autoFollow = false,
     goal = 43,
     tilt = 28,
     station,
@@ -84,6 +105,7 @@ export async function mount(stage, gl) {
     magnification = 0;
   function follow(enable = !following) {
     following = enable;
+    autoFollow = false;
     stage.classList.toggle('following', enable);
     followButton.setAttribute('aria-pressed', String(enable));
     followButton.querySelector('span').textContent = enable ? 'Wide' : 'Follow';
@@ -98,45 +120,59 @@ export async function mount(stage, gl) {
     framing;
   let view = outside(),
     lastProjected;
+  let keyView = 0;
   function resetContents() {
     current = null;
     screen.material.map = desktop;
     volumes.forEach((v) => {
       v.position.z = 0.064;
     });
-    if (autoTurn && document.querySelector('#melody').paused) {
-      goal = 43;
-      tilt = 28;
-      autoTurn = false;
-    }
   }
   function draw() {
     if (lost) return;
-    const focus = animate(elapsed, view[5]);
+    const ms = audio && !audio.paused && !still() ? audio.currentTime * 1000 : -1;
+    if (sheet.advance(ms) && !manual) {
+      play(sheet.active);
+      if (station === 'piano' || !station) {
+        notes.strike(sheet.active);
+        notes.update(performance.now());
+      }
+    }
+    const { position: focus, seated } = animate(elapsed, view[5], ms, station === 'piano');
+
     const [x, y, z, yaw, pitch, distance, height, width] = view;
     // Ease the camera in the same space as the desk and rug. Rotation still
     // works while following. The flight dialog always owns its own framing.
     const k = station ? 0 : MathUtils.smoothstep(magnification, 0, 1);
-    const cx = lerp(x, focus.x + 0.064, k),
-      cy = lerp(y, focus.y + 0.226, k),
-      cz = lerp(z, focus.z + 0.081, k);
-    const phi = degToRad(yaw),
-      theta = degToRad(pitch - 12 * k);
-    camera.near = Math.max(0.037, distance * 0.05);
+    const bench = k * seated;
+    // Move the bench behind the lens when looking through the player's eyes.
+    stool.position.z = 1.29 + 1.47 * keyView;
+    const portrait = MathUtils.smoothstep(1 - camera.aspect, 0, 0.62) * keyView;
+    const cx = lerp(x, focus.x + 0.064, k) + 0.026 * bench,
+      cy = lerp(y, focus.y + 0.226, k) + 0.077 * bench + portrait * 0.26,
+      cz = lerp(z, focus.z + 0.081, k) - 0.548 * bench - portrait * 0.16;
+    const phi = degToRad(yaw + 27 * bench),
+      theta = degToRad(pitch - 12 * k + 20 * bench + keyView * 34 - portrait * 11);
+    const eyeDistance = distance * (1 - 0.47 * portrait);
+    camera.near = Math.max(0.037, eyeDistance * 0.05);
     camera.fov =
-      (Math.atan(Math.max(height, width / camera.aspect) / (2 * distance)) * 360) / Math.PI;
+      (Math.atan(Math.max(height, width / camera.aspect) / (2 * eyeDistance)) * 360) / Math.PI;
     if (offset) {
       const { w, h, scale, dx, dy } = framing;
       camera.zoom = lerp(1, scale, offset);
       camera.setViewOffset(w, h, -dx * offset, -dy * offset, w, h);
     } else {
-      camera.zoom = 1 + 1.78 * k;
-      camera.clearViewOffset();
+      camera.zoom = 1 + 1.78 * k + 0.48 * bench + 0.012 * portrait;
+      if (portrait) {
+        // Keep the keyboard just above the controls on tall phones.
+        const { width: w, height: h } = canvas;
+        camera.setViewOffset(w, h, 0, -h * 0.154 * portrait, w, h);
+      } else camera.clearViewOffset();
     }
     camera.position.set(
-      cx + distance * Math.sin(phi) * Math.cos(theta),
-      cy + distance * Math.sin(theta),
-      cz + distance * Math.cos(phi) * Math.cos(theta),
+      cx + eyeDistance * Math.sin(phi) * Math.cos(theta),
+      cy + eyeDistance * Math.sin(theta),
+      cz + eyeDistance * Math.cos(phi) * Math.cos(theta),
     );
     camera.lookAt(cx, cy, cz);
     renderer.render(scene, camera);
@@ -149,6 +185,7 @@ export async function mount(stage, gl) {
       }
     }
   }
+  let ready = false;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas.parentElement;
     if (!w || !h || lost) return;
@@ -166,16 +203,19 @@ export async function mount(stage, gl) {
     }
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
+    if (canvas.width === width && canvas.height === height && !station && ready && lastProjected)
+      return;
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
     lastProjected = null;
-    draw();
+    if (ready) draw();
   };
   function wake() {
     if (
       !raf &&
       !lost &&
       !document.hidden &&
-      (magnification !== Number(following) ||
+      ((visible && magnification !== Number(following)) ||
+        (station === 'piano' && (keyView > 0 || !audio.paused) && !still()) ||
         flight ||
         (notes.active && (station || visible)) ||
         (!station && visible && !still()))
@@ -186,6 +226,22 @@ export async function mount(stage, gl) {
     raf = 0;
     if (lost || document.hidden) return;
     let landed = false;
+    const overhead = station === 'piano' && !audio.paused && !still();
+    // Cap idle rendering, but let camera transitions draw every step, including
+    // the final frame after playback stops.
+    if (
+      !flight &&
+      now - last < 32 &&
+      magnification === Number(following) &&
+      keyView === Number(overhead) &&
+      !still()
+    ) {
+      wake();
+      return;
+    }
+    keyView = still()
+      ? 0
+      : clamp(keyView + ((overhead ? 1 : -1) * Math.min(64, now - last)) / 440, 0, 1);
     if (magnification !== Number(following)) {
       const delta = still() ? 1 : Math.min(64, now - last) / 670;
       magnification = clamp(magnification + (following ? delta : -delta), 0, 1);
@@ -203,9 +259,6 @@ export async function mount(stage, gl) {
         view = to;
         flight = null;
       }
-    } else if (now - last < 32 && magnification === Number(following) && !still()) {
-      wake();
-      return;
     }
     if ((!station || flight) && !still()) {
       elapsed += Math.min(now - last, 80) / 1000;
@@ -239,10 +292,13 @@ export async function mount(stage, gl) {
     if (night() !== dark) return;
     illuminate(dark, sky);
     plane.lights(dark);
-    draw();
+    if (ready) draw();
   };
   resize();
   await updateTheme();
+  await breathe();
+  ready = true;
+  draw();
   const dialog = cover.querySelector('#flight');
   const panorama = dialog.querySelector('.panorama');
   const enter = cover.querySelector('[data-enter]');
@@ -277,6 +333,7 @@ export async function mount(stage, gl) {
     lost = false;
     cover.querySelector('[data-work]').hidden = true;
     renderer.shadowMap.needsUpdate = true;
+    lastProjected = null;
     resize();
     stage.classList.add('rendered');
     stage.nextElementSibling.hidden = enter.hidden = false;
@@ -324,6 +381,7 @@ export async function mount(stage, gl) {
       const first = !station;
       mark(null);
       station = name;
+      if (name !== 'piano') keyView = 0;
       if (first) {
         offset = 1;
         panorama.append(canvas);
@@ -360,11 +418,13 @@ export async function mount(stage, gl) {
     },
     leave() {
       station = flight = null;
+      keyView = 0;
       offset = 0;
       canvas.style.removeProperty('cursor');
       stage.insertBefore(canvas, controls.work);
       resetContents();
       view = outside();
+      lastProjected = null;
       resize();
       wake();
     },
@@ -392,11 +452,9 @@ export async function mount(stage, gl) {
       pick(e)?.click();
     },
     drag(dx, dy) {
-      autoTurn = false;
       turn(goal - dx * 130, tilt + dy * 65);
     },
     rotate(delta) {
-      autoTurn = false;
       if (delta) turn(goal + delta * 16, tilt);
       else {
         follow(false);
@@ -404,23 +462,25 @@ export async function mount(stage, gl) {
       }
     },
     keys(active) {
+      manual = active.size > 0;
       play(active);
       if (station === 'piano' && !still()) {
         notes.strike(active);
         notes.update(performance.now());
         wake();
       }
-      if (!lost && (station || visible)) renderer.render(scene, camera);
+      if (!lost && (station || visible)) draw();
     },
     listen(playing) {
-      if (still() || station) return;
-      if (playing && goal === 43 && tilt === 28) {
-        autoTurn = true;
-        turn(19, 31);
-      } else if (!playing && autoTurn) {
-        autoTurn = false;
-        turn(43, 28);
-      }
+      if (playing) manual = false;
+      // The user can return to Wide or keep Follow enabled independently.
+      if (playing && !still() && !station && !following && !listening) {
+        follow(true);
+        autoFollow = true;
+      } else if ((!playing || still()) && autoFollow) follow(false);
+      listening = playing;
+      if ((!playing || still()) && (visible || station)) draw();
+      wake();
     },
   };
 }

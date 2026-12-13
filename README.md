@@ -18,6 +18,15 @@ Use Node 24 and run `npm ci`, `npm run build`, then `npm run preview`. The compl
 
 `vercel.json` serves the blog index and posts on the blog host. The site emits `home.html` for the portfolio root so a physical index cannot shadow the blog rewrite. Keep redirects above rewrites. The Vercel project has an additional enabled host-specific 307 for `www.hyuwa.dev/extension`. The repository fallback uses the same store destination. The apex domain redirects to www at the domain level.
 
+## Tokyo studio experiment
+
+The homepage starts with a still of the miniature room. Moving over it, using a control or starting Melody loads Three.js. The scene redraws when the camera, lighting or piano keys change. With data saving enabled or WebGL 2 unavailable, the poster and HTML controls still work. With JavaScript off, the music link opens the standalone player.
+
+- Edit the models in `src/scripts/studio/room.js` and the camera and link positions in `src/scripts/studio/view.js`. The lamp uses the same theme switch as the header.
+- The two Tokyo window illustrations are generated artwork. The room stills in `public/assets/studio/room*.webp` are transparent renders at the default camera angle, with the HTML controls hidden. When changing the layout, update those stills and the fallback positions in `src/styles/studio.css`.
+- The build uses `midi-file` to read note timings from `melody.mid`. The browser plays the existing preview MP3 and uses its playback clock for the key animation. Check the timing again before replacing that audio.
+- With the preview running and `CHROME_PATH` set, run `node scripts/verify-studio.mjs`. Set `PREVIEW_URL` to check a Vercel branch preview instead.
+
 ## Verify
 
 Run `npm run lint` and `npm run build`. With the two-port preview running, set `CHROME_PATH` to a Chromium executable and run `node scripts/verify.mjs` and `node scripts/lighthouse.mjs`. Reports and screenshots go to `.artifacts`. The browser matrix covers 375, 768 and 1440 pixels, dark and light rendering, and JavaScript on and off. A real 404 can prevent Lighthouse from assigning scores. The private studio deliberately disallows indexing.

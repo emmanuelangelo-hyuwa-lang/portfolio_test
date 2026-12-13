@@ -83,6 +83,7 @@ const person = {
         /* Storage can be unavailable in private browsing. */
       }
     </script>
+    <slot name="head" />
     {import.meta.env.PROD && <script is:inline>
       (function () {
         if (!['www.hyuwa.dev', 'blog.hyuwa.dev'].includes(location.hostname)) return;

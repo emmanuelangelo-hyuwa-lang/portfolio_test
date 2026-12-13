@@ -1,0 +1,175 @@
+---
+import { blogHost } from '../data/blog.mjs';
+import { notes } from '../data/melody.mjs';
+---
+
+<div class="studio" aria-label="Angelo’s miniature studio" role="group">
+  <div class="stage">
+    <div
+      class="room-poster"
+      role="img"
+      aria-label="A miniature Tokyo studio with a piano, a coding desk and a Minerva FC pennant."
+    ></div>
+    <canvas aria-hidden="true"></canvas>
+    <a data-pin="work" href="/projects.html" aria-label="Explore my projects">
+      <span>Projects ↗</span>
+    </a>
+    <a data-pin="writing" href={blogHost + '/'} aria-label="Read my writing">
+      <span>Writing ↗</span>
+    </a>
+    <a data-pin="club" href="/projects/minerva-fc" aria-label="Visit Minerva FC">
+      <span>Minerva FC ↗</span>
+    </a>
+    <button data-pin="piano" type="button" data-listen aria-label="Play Melody">
+      <span>Play Melody</span>
+    </button>
+  </div>
+  <div class="turn" hidden>
+    <button aria-label="Turn room left" data-turn="-1">
+      ←
+    </button>
+    <span>Drag to rotate</span>
+    <button aria-label="Turn room right" data-turn="1">
+      →
+    </button>
+    <button aria-label="Reset room view" title="Reset view" data-turn="0">
+      ↺
+    </button>
+  </div>
+  <audio
+    id="melody"
+    data-notes={JSON.stringify(notes)}
+    preload="none"
+    src="/assets/music/melody-preview.mp3"
+  ></audio>
+</div>
+<script>
+  const stage = document.querySelector('.stage');
+  const audio = document.querySelector('#melody');
+  const buttons = document.querySelectorAll('[data-listen]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const intervals = JSON.parse(audio.dataset.notes);
+  let model,
+    animation,
+    previous = '';
+  function tick() {
+    const ms = audio.currentTime * 1000;
+    const active = new Set();
+    if (model && !audio.paused && !motion.matches && !document.hidden) {
+      for (const [note, start, end] of intervals)
+        if (ms >= start && ms < end - 34) active.add(note);
+      animation = requestAnimationFrame(tick);
+    }
+    const key = [...active].join();
+    if (previous !== key) model?.keys(active);
+    previous = key;
+  }
+  function sync() {
+    cancelAnimationFrame(animation);
+    const playing = !audio.paused;
+    model?.listen(playing);
+    const label = (playing ? 'Pause' : 'Play') + ' Melody';
+    for (const button of buttons) {
+      button.classList.toggle('playing', playing);
+      button.querySelector('span').textContent = label;
+      if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', label);
+    }
+    tick();
+  }
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      try {
+        await audio.play();
+      } catch (error) {
+        if (error.name !== 'AbortError') document.getElementById('listen-error').hidden = false;
+      }
+    });
+  }
+  audio.addEventListener('play', sync);
+  audio.addEventListener('pause', sync);
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pagehide', () => audio.pause());
+
+  async function start() {
+    stage.classList.add('loading');
+    const { mount } = await import('../scripts/studio/view.js');
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      powerPreference: 'low-power',
+    });
+    if (!gl) return;
+    model = await mount(stage, gl);
+    sync();
+  }
+
+  // Keep the illustrated links usable immediately. Only create the renderer on
+  // intent, and preserve a drag begun before the dynamic import resolves.
+  const canvas = stage.querySelector('canvas');
+  const tools = stage.nextElementSibling;
+  const studio = stage.parentElement;
+  let loading, drag;
+  const enabled = !navigator.connection?.saveData && 'WebGL2RenderingContext' in window;
+  function load() {
+    return (loading ??= start()
+      .catch((error) => console.warn('Showing studio illustration', error))
+      .finally(() => {
+        stage.classList.remove('loading');
+        tools.hidden = !model;
+      }));
+  }
+  if (enabled) {
+    tools.hidden = false;
+    studio.addEventListener('pointermove', load, { once: true });
+    studio.addEventListener('focusin', load, { once: true });
+    audio.addEventListener('play', load, { once: true });
+    for (const button of tools.querySelectorAll('button')) {
+      button.addEventListener('click', async () => {
+        await load();
+        model?.rotate(Number(button.dataset.turn));
+      });
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      canvas.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      model?.hover(null);
+      load();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag) {
+        if (e.pointerType === 'mouse') model?.hover(e);
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 5) drag.moved = true;
+      if (model && drag.moved) {
+        model.drag(dx / stage.clientWidth, dy / stage.clientHeight);
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+      }
+    });
+    canvas.addEventListener('pointerleave', () => model?.hover(null));
+    canvas.addEventListener('lostpointercapture', () => {
+      drag = null;
+    });
+    canvas.addEventListener('pointerup', async (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const { x, y, moved } = drag;
+      drag = null;
+      await load();
+      if (!stage.offsetWidth) return;
+      if (moved)
+        model?.drag((e.clientX - x) / stage.clientWidth, (e.clientY - y) / stage.clientHeight);
+      else model?.tap(e);
+    });
+  }
+</script>

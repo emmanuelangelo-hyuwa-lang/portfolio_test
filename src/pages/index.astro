@@ -1,4 +1,6 @@
 ---
+import Studio from '../components/Studio.astro';
+import '../styles/studio.css';
 import Page from '../layouts/Page.astro';
 import Picture from '../components/Picture.astro';
 import ClubFeature from '../components/ClubFeature.astro';
@@ -36,15 +38,46 @@ const online = [
   bare
   description="I’m Angelo, a Minerva student in Tokyo. I build software, run Minerva FC and study computer science and physics."
 >
+  <script is:inline slot="head">
+    {
+      const poster = document.createElement('link');
+      poster.rel = 'preload';
+      poster.as = 'image';
+      poster.fetchPriority = 'high';
+      const theme = document.documentElement.dataset.theme === 'dark' ? '-night' : '';
+      const size = matchMedia('(max-width: 600px)').matches ? '-780' : '';
+      poster.href = '/assets/studio/room' + theme + size + '.webp';
+      document.head.append(poster);
+    }
+  </script>
   <section class="cover" id="top" aria-label="Introduction and links">
+    <script is:inline>
+      document.currentScript.parentElement.classList.add('js');
+    </script>
     <div class="cover-field" id="gravity-plate" aria-hidden="true">
       <canvas id="gravity"></canvas>
     </div>
-    <p class="corner">
-      E. Angelo-Hyuwa <span>Lagos → Tokyo</span>
-    </p>
-    <p class="cover-link">
-      <a href={writing}>writing ↗</a>
+    <div class="corner">
+      <a class="studio-mark" href="#top" aria-label="Angelo, home">
+        <svg
+          viewBox="0 0 32 32"
+          width="34"
+          height="34"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="6.2"
+          aria-hidden="true"
+        >
+          <path d="M16 0v32M0 16h32M4.69 4.69l22.62 22.62m0-22.62L4.69 27.31" />
+        </svg>
+        Angelo
+      </a>
+    </div>
+    <nav class="cover-link" aria-label="Main navigation">
+      <a href="/projects.html">Work</a>
+      <a href={writing}>Writing</a>
+      <a href="/music">Music</a>
+      <a href="/about.html">About</a>
       <button class="theme" hidden data-theme-toggle aria-label="Dark theme" aria-pressed="false">
         <svg
           aria-hidden="true"
@@ -58,34 +91,67 @@ const online = [
           <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
         </svg>
       </button>
-    </p>
-    <h1 class="name">
-      <button type="button" disabled aria-controls="orbit-links" data-name>
-        <strong>Emmanuel</strong>
-        <strong>
-          Angelo-Hyuwa
-          <span class="star" aria-hidden="true">
-            *
-          </span>
-        </strong>
-        <span class="hint">click my name</span>
-      </button>
-    </h1>
-    <nav class="orbits" id="orbit-links" aria-label="Find your way around">
-      {orbit.map(([label, href], i) => (
-        <a class={'orbit o' + (i + 1) + (i === orbit.length - 1 ? ' hot' : '')} href={href}>
-          {label}
-          <span aria-hidden="true">↗</span>
-        </a>
-      ))}
     </nav>
+    <div class="opening">
+      <div class="hello">
+        <p class="local-time">
+          <span class="status-dot"></span>Tokyo, Japan <time></time>
+        </p>
+        <h1 class="name">
+          <button type="button" disabled aria-controls="orbit-links" data-name>
+            <strong>Emmanuel</strong>
+            <strong>
+              Angelo-Hyuwa
+              <span class="star" aria-hidden="true">
+                *
+              </span>
+            </strong>
+            <span class="hint">click my name</span>
+          </button>
+        </h1>
+        <nav class="orbits" id="orbit-links" aria-label="Find your way around">
+          {orbit.map(([label, href], i) => (
+            <a class={'orbit o' + (i + 1) + (i === orbit.length - 1 ? ' hot' : '')} href={href}>
+              {label}
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </nav>
+        <div class="introduction">
+          <p>
+            I study computer science and physics at Minerva University. I also build software, write
+            music for piano and run <a href="/projects/minerva-fc">Minerva FC</a>.
+          </p>
+          <div class="hero-actions">
+            <a href="/projects.html">
+              View my work <span aria-hidden="true">↗</span>
+            </a>
+            <button type="button" hidden data-listen>
+              <i aria-hidden="true">
+                <b></b>
+                <b></b>
+                <b></b>
+                <b></b>
+                <b></b>
+              </i>
+              <span>Play Melody</span>
+            </button>
+            <noscript>
+              <a href="/music">Hear Melody</a>
+            </noscript>
+          </div>
+          <a hidden id="listen-error" href="/music">
+            Try the audio player on the music page ↗
+          </a>
+        </div>
+      </div>
+      <Studio />
+    </div>
     <div class="cover-foot">
       <a href="#story">
         a little about me <span aria-hidden="true">↓</span>
       </a>
-      <button hidden id="pause-gravity" aria-label="Pause gravity and scrolling tools">
-        Pause Ⅱ
-      </button>
+      <button hidden id="pause-gravity" title="Gravity and scrolling tools">Pause motion</button>
     </div>
   </section>
 
@@ -231,17 +297,46 @@ const online = [
   </div>
   <script src="../scripts/gravity.js"></script>
   <script>
+    const time = document.querySelector('.local-time time');
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Tokyo',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    function displayTime() {
+      time.textContent = clock.format(new Date()) + ' JST';
+    }
+    displayTime();
+    setInterval(displayTime, 15000);
     const cover = document.querySelector('.cover');
     const name = cover.querySelector('[data-name]');
     const links = cover.querySelector('.orbits');
     function setOpen(open) {
+      if (open) document.querySelector('#melody').pause();
+      const before = name.getBoundingClientRect();
+      const changing = name.hasAttribute('aria-expanded');
       cover.classList.toggle('opened', open);
       name.setAttribute('aria-expanded', String(open));
       name.querySelector('.hint').textContent = open ? 'click again to close' : 'click my name';
+
       links.inert = !open;
+      if (changing && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const after = name.getBoundingClientRect();
+        const dx = before.x + before.width / 2 - after.x - after.width / 2;
+        const dy = before.y + before.height / 2 - after.y - after.height / 2;
+        name.animate(
+          [
+            {
+              transform:
+                'translate(' + dx + 'px,' + dy + 'px) scale(' + before.width / after.width + ')',
+            },
+            { transform: 'none' },
+          ],
+          { duration: 460, easing: 'cubic-bezier(.19,1,.22,1)' },
+        );
+      }
       if (open) document.querySelector('#gravity-plate').dispatchEvent(new Event('burst'));
     }
-    cover.classList.add('js');
     name.disabled = false;
     setOpen(false);
     name.addEventListener('click', () => setOpen(links.inert));

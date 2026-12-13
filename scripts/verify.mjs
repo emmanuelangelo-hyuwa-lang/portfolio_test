@@ -42,7 +42,7 @@ async function checkCover(page, js) {
   }
   assert.equal(await links.getByRole('link').count(), 9);
   const collisions = await page.locator('.cover').evaluate((cover) => {
-    const controls = [...cover.querySelectorAll('a, button:enabled, .corner, .name strong')];
+    const controls = [...cover.querySelectorAll('a, button:enabled, .name strong')];
     const boxes = controls
       .filter((node) => node.offsetWidth && !node.matches('[data-name]'))
       .map((node) => ({ name: node.innerText.trim(), rect: node.getBoundingClientRect() }));

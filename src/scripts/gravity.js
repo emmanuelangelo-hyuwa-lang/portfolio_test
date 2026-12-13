@@ -80,11 +80,7 @@ if (ctx) {
     previous = 0;
     if (!paused && visible && !document.hidden) raf = requestAnimationFrame(frame);
     document.querySelector('.ticker').classList.toggle('scrolling', !paused);
-    control.textContent = paused ? 'Play ▷' : 'Pause Ⅱ';
-    control.setAttribute(
-      'aria-label',
-      paused ? 'Play gravity and scrolling tools' : 'Pause gravity and scrolling tools',
-    );
+    control.textContent = paused ? 'Play motion' : 'Pause motion';
   }
   // The field sits behind the page content, so listen on its container.
   const area = plate.parentElement;

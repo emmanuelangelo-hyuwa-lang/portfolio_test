@@ -21,6 +21,11 @@ async function open(options = {}, illustrated = false) {
 }
 async function check(page, index) {
   await page.locator('.line-up[aria-label="' + chapters[index] + '"]:not([inert])').waitFor();
+  // Measure settled copy, after it has finished sliding in from outside the viewport.
+  await page.waitForFunction(
+    (n) => document.querySelectorAll('.line-up')[n].style.opacity === '1',
+    index,
+  );
   assert.equal(
     await page.locator('.orbit-foot [aria-current]').getAttribute('aria-label'),
     chapters[index],
@@ -39,7 +44,7 @@ async function check(page, index) {
 async function navigate(page, index) {
   await page.locator('.orbit-foot [data-jump="' + index + '"]').click();
   await page.waitForFunction(
-    (n) => Math.abs(window.scrollY - (document.querySelector('.journey').offsetHeight * n) / 5) < 2,
+    (n) => window.scrollY === Math.round((document.querySelector('.journey').offsetHeight * n) / 5),
     index,
   );
   if (index < 5) await check(page, index);
@@ -72,6 +77,7 @@ try {
   assert.ok(
     await page.locator('#studio').evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 2),
   );
+  await page.mouse.move(300, 357);
   await page.mouse.wheel(0, -897);
   await check(page, 4);
   await page.keyboard.press('Escape');

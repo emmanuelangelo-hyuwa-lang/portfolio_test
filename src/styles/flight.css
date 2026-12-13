@@ -1,0 +1,348 @@
+/* The same sky surrounds the model in the diorama and during the flight. */
+.cover,
+#flight {
+  --day: url('/assets/studio/sky.webp');
+  --night: url('/assets/studio/midnight.webp');
+  background: #aadafa var(--day) center bottom/100% 100% no-repeat;
+}
+[data-theme='dark'] :is(.cover, #flight) {
+  background-color: #142041;
+  background-image: var(--night);
+}
+@media (max-width: 850px) {
+  .cover,
+  #flight {
+    --day: url('/assets/studio/sky-small.webp');
+    --night: url('/assets/studio/midnight-small.webp');
+    background-size: auto 100%;
+    background-position: 42% bottom;
+  }
+}
+:root:not([data-theme='dark']) .cover {
+  --accent: #00593c;
+}
+.cover .cover-link .theme {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.cover .introduction p,
+.cover .local-time time {
+  color: var(--ink);
+}
+.cover .hero-actions [data-enter] {
+  border: 0;
+}
+.hero-actions [data-enter] b {
+  font-weight: inherit;
+}
+.cover .hero-actions [data-listen]:not(:hover, :active, .playing) {
+  background: #ffffff26;
+}
+.cover .turn,
+.cover .cover-foot :is(a, button) {
+  border-radius: 50px;
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  color: var(--ink);
+  backdrop-filter: blur(15px);
+  box-shadow:
+    0 4px 20px #19213b10,
+    inset 0 0 0 1px #ffffff28;
+  padding: 0 16px;
+  min-height: 40px;
+}
+.cover .turn {
+  bottom: -6px;
+  padding: 3px 6px;
+}
+
+@media (min-width: 851px) {
+  .cover .studio {
+    width: min(112%, max(40vw, 88svh));
+    justify-self: center;
+    margin: 0 0 0 3%;
+  }
+  .cover.js:not(.opened) {
+    padding-block: min(5rem, 9svh);
+  }
+}
+@media (max-width: 850px) {
+  .cover .studio {
+    width: min(106%, 590px);
+  }
+  .cover .turn {
+    bottom: -25px;
+  }
+  .cover .cover-foot :is(a, button) {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover.js:not(.still) .stage :is(.room-poster, canvas) {
+    animation: float-studio 7s ease-in-out infinite;
+  }
+  .cover.js .stage:is(:hover, :focus-within) :is(.room-poster, canvas) {
+    animation-play-state: paused;
+  }
+  @keyframes float-studio {
+    50% {
+      translate: 0 -5px;
+    }
+  }
+}
+html:has(#flight[open]) {
+  overflow: hidden;
+}
+#flight {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  overflow: hidden;
+  color: white;
+  font-family: var(--sans);
+  --glass: #141b21dc;
+  --rim: inset 0 0 0 1px #ffffff38, 0 5px 25px #141b2121;
+  --pad: clamp(16px, 3vw, 40px);
+}
+#flight::backdrop {
+  background: var(--bg);
+}
+.panorama,
+.panorama canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#flight .panorama canvas {
+  cursor: default;
+}
+#flight .panorama:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 12vw #19100c55;
+}
+#flight :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 570;
+  letter-spacing: -0.025em;
+  border: none;
+  background: none;
+  border-radius: 36px;
+  padding: 0 18px;
+  height: 42px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+#flight :is(button, a):focus-visible {
+  outline: 3px solid #50fcab;
+  outline-offset: 2px;
+}
+#flight nav,
+#flight [data-lights],
+#flight [data-outside],
+#flight [data-panel] {
+  position: absolute;
+  top: var(--pad);
+  display: flex;
+  align-items: center;
+  border-radius: 48px;
+  background: var(--glass);
+  box-shadow: var(--rim);
+  backdrop-filter: blur(20px);
+  padding: 6px;
+}
+#flight nav,
+#flight [data-panel] {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#flight [data-outside] {
+  left: var(--pad);
+  padding: 0 20px;
+  height: 48px;
+}
+#flight [data-outside] span {
+  font-size: 21px;
+  line-height: 1;
+}
+#flight [data-lights] {
+  right: var(--pad);
+  width: 48px;
+  height: 48px;
+}
+#flight :is(button, a):hover {
+  background: #31473f;
+  color: #a4ffd0;
+}
+#flight :is([aria-pressed='true'], [data-listen]) {
+  color: #16251e;
+  background: #fffbef;
+}
+#flight [data-listen].playing {
+  background: #8af4bf;
+}
+#flight [data-panel] {
+  top: auto;
+  bottom: var(--pad);
+  max-width: 94%;
+  padding: 8px;
+  gap: 6px;
+}
+#flight [data-step] {
+  background: #ffffff1a;
+  font-size: 20px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0;
+}
+#flight [data-panel] a {
+  height: auto;
+  min-height: 48px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.2;
+  padding: 4px 23px;
+  text-wrap: balance;
+}
+#flight [data-panel] small {
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a2f3cb;
+}
+#flight .play-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--glass);
+  border-radius: 30px;
+  padding: 6px 13px;
+}
+#flight [data-panel='piano'] a {
+  font-size: 14px;
+  white-space: nowrap;
+  padding-inline: 12px;
+}
+#flight [data-panel='piano'] button {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  #flight nav {
+    top: calc(58px + var(--pad));
+    padding: 4px;
+    max-width: 95%;
+    width: 355px;
+  }
+  #flight nav button {
+    flex: 1;
+    font-size: 12px;
+    padding: 0 3px;
+    gap: 4px;
+  }
+  #flight nav button svg {
+    width: 15px;
+  }
+  #flight [data-panel] {
+    min-width: min(94%, 350px);
+    justify-content: space-between;
+  }
+  #flight [data-panel='club'] {
+    min-width: 0;
+  }
+  #flight [data-panel] a {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  #flight [data-panel='club'] a {
+    padding-inline: 22px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 550px) {
+  #flight {
+    --pad: 10px;
+  }
+  #flight nav {
+    top: 10px;
+    width: auto;
+  }
+  #flight nav button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  #flight nav button svg,
+  #flight .play-tip {
+    display: none;
+  }
+  #flight [data-outside] {
+    font-size: 0;
+    padding: 0;
+    width: 44px;
+    gap: 0;
+  }
+  #flight [data-panel] {
+    padding: 4px;
+    min-width: 0;
+  }
+  #flight [data-panel] a {
+    min-height: 38px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #flight [data-panel] small {
+    display: none;
+  }
+}
+.cover-foot {
+  pointer-events: none;
+}
+.cover-foot :is(button, a) {
+  pointer-events: auto;
+}
+@media (min-width: 851px) and (max-width: 1070px) {
+  .cover .turn {
+    bottom: 4px;
+  }
+  .cover .studio {
+    width: min(108%, max(38vw, 78svh));
+  }
+}
+
+.cover.opened .name .hint {
+  color: var(--ink);
+}
+#flight.departing {
+  pointer-events: none;
+}
+#flight.departing :is(nav, .flight-info, [data-outside], [data-lights]) {
+  opacity: 0;
+  transition: opacity 0.21s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover:not(.still) #flight[open]:not(.departing) .flight-info [data-panel] {
+    animation: arrive 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+}

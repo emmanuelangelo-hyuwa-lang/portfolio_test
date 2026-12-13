@@ -1,4 +1,5 @@
 ---
+import Sky from '../components/Sky.astro';
 import Studio from '../components/Studio.astro';
 import '../styles/studio.css';
 import Page from '../layouts/Page.astro';
@@ -47,13 +48,17 @@ const online = [
       const theme = document.documentElement.dataset.theme === 'dark' ? '-night' : '';
       const size = matchMedia('(max-width: 600px)').matches ? '-780' : '';
       poster.href = '/assets/studio/room' + theme + size + '.webp';
-      document.head.append(poster);
+      const sky = poster.cloneNode();
+      const skySize = matchMedia('(max-width: 850px)').matches ? '-small' : '';
+      sky.href = '/assets/studio/' + (theme ? 'midnight' : 'sky') + skySize + '.webp';
+      document.head.append(poster, sky);
     }
   </script>
   <section class="cover" id="top" aria-label="Introduction and links">
     <script is:inline>
       document.currentScript.parentElement.classList.add('js');
     </script>
+    <Sky />
     <div class="cover-field" id="gravity-plate" aria-hidden="true">
       <canvas id="gravity"></canvas>
     </div>
@@ -123,9 +128,12 @@ const online = [
             music for piano and run <a href="/projects/minerva-fc">Minerva FC</a>.
           </p>
           <div class="hero-actions">
-            <a href="/projects.html">
+            <a href="/projects.html" data-work>
               View my work <span aria-hidden="true">↗</span>
             </a>
+            <button hidden data-enter aria-haspopup="dialog" aria-controls="flight">
+              <b>Enter studio</b> <span aria-hidden="true">↗</span>
+            </button>
             <button type="button" hidden data-listen>
               <i aria-hidden="true">
                 <b></b>
@@ -151,7 +159,9 @@ const online = [
       <a href="#story">
         a little about me <span aria-hidden="true">↓</span>
       </a>
-      <button hidden id="pause-gravity" title="Gravity and scrolling tools">Pause motion</button>
+      <button hidden id="pause-gravity" title="Studio and page motion">
+        Pause motion
+      </button>
     </div>
   </section>
 

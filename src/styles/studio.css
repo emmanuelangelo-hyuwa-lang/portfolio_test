@@ -275,43 +275,43 @@
     background 0.18s,
     transform 0.18s;
 }
-.hero-actions a {
+.hero-actions :is(a, [data-enter]) {
   background: var(--ink);
   color: var(--bg);
 }
-.hero-actions a span {
+.hero-actions :is(a, [data-enter]) span {
   font: 1.28rem/1.4 var(--sans);
 }
-.hero-actions button {
+.hero-actions [data-listen] {
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
 }
-.hero-actions button i {
+.hero-actions [data-listen] i {
   height: 19px;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.hero-actions button b {
+.hero-actions [data-listen] b {
   display: block;
   width: 2.4px;
   height: 45%;
   border-radius: 3px;
   background: currentColor;
 }
-.hero-actions button b:nth-child(2) {
+.hero-actions [data-listen] b:nth-child(2) {
   height: 85%;
   animation-delay: -0.43s;
 }
-.hero-actions button b:nth-child(3) {
+.hero-actions [data-listen] b:nth-child(3) {
   height: 65%;
   animation-delay: -0.25s;
 }
-.hero-actions button b:nth-child(4) {
+.hero-actions [data-listen] b:nth-child(4) {
   height: 100%;
   animation-delay: -0.55s;
 }
-.hero-actions button b:nth-child(5) {
+.hero-actions [data-listen] b:nth-child(5) {
   animation-delay: -0.14s;
 }
 @keyframes levels {
@@ -322,16 +322,16 @@
     transform: scaleY(1.2);
   }
 }
-.hero-actions button.playing b {
+.hero-actions [data-listen].playing b {
   animation-name: levels;
   animation-duration: 0.52s;
   animation-iteration-count: infinite;
   animation-direction: alternate;
 }
-.hero-actions a:hover {
+.hero-actions :is(a, [data-enter]):hover {
   background: var(--accent);
 }
-.hero-actions button:is(:hover, .playing),
+.hero-actions [data-listen]:is(:hover, .playing),
 .turn button:hover,
 .cover .theme:hover {
   background: var(--hl);
@@ -403,20 +403,20 @@
   transition: opacity 0.18s;
 }
 [data-pin='work'] {
-  left: 32.55%;
-  top: 40.59%;
+  left: 37.52%;
+  top: 40.07%;
 }
 [data-pin='writing'] {
-  left: 31.95%;
-  top: 24.07%;
+  left: 38.87%;
+  top: 27.15%;
 }
 [data-pin='club'] {
-  left: 53%;
-  top: 77.04%;
+  left: 52.29%;
+  top: 67.19%;
 }
 [data-pin='piano'] {
-  left: 72.21%;
-  top: 51.23%;
+  left: 66.05%;
+  top: 47.66%;
 }
 .studio .turn {
   position: absolute;
@@ -436,14 +436,9 @@
   padding-bottom: 3px;
 }
 .studio .turn button:last-child {
-  position: absolute;
-  left: calc(100% + 9px);
   border-color: transparent;
-  opacity: 0.6;
 }
-.studio .turn button:last-child:hover {
-  opacity: 1;
-}
+
 @media (min-width: 851px) {
   .cover:not(.opened) {
     padding: clamp(5.6rem, 11svh, 6.75rem) 0 clamp(5.6rem, 11svh, 7.1rem);
@@ -604,7 +599,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-actions button.playing b {
+  .hero-actions [data-listen].playing b {
     animation: none;
   }
   .studio-mark:hover svg {

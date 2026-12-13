@@ -33,7 +33,7 @@ async function checkAudio(page) {
   assert.ok(await audio.evaluate((el) => el.paused));
   await page.locator('[data-pin=piano]').click();
   await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0.15);
-  assert.equal(await page.locator('.hero-actions button').innerText(), 'Pause Melody');
+  assert.equal(await page.locator('.hero-actions [data-listen]').innerText(), 'Pause Melody');
   assert.ok(
     (await audio.evaluate((el) => el.duration)) > Math.max(...notes.map((e) => e[2])) / 1000,
   );
@@ -66,7 +66,7 @@ try {
     initial,
   );
   const dark = page.waitForResponse((r) => r.url().endsWith('/studio/night.webp'));
-  await page.mouse.click(...point(0.415, 0.328));
+  await page.mouse.click(...point(0.449, 0.341));
   await dark;
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await checkAudio(page);
@@ -74,7 +74,7 @@ try {
     (start) => document.querySelector('[data-pin=club]').style.left !== start,
     initial,
   );
-  await page.locator('.hero-actions button').click();
+  await page.locator('.hero-actions [data-listen]').click();
   assert.ok(await page.locator('#melody').evaluate((a) => a.paused));
   await page.locator('[data-pin=work]').click();
   await page.waitForURL('**/projects.html');
@@ -101,6 +101,86 @@ try {
   await phone.close();
   console.log('Touch controls, reduced motion, name menu pause and Minerva FC link passed.');
 
+  const tour = await open({ viewport: { width: 1366, height: 768 } });
+  const flight = tour.locator('#flight');
+  await tour.locator('[data-turn="-1"]').click();
+  await tour.locator('[data-enter]').click();
+  await flight.locator('canvas').waitFor();
+  await tour.waitForTimeout(1550);
+  const project = flight.locator('[data-panel=desk] a:visible');
+  assert.match(await project.getAttribute('href'), /minerva-connect$/);
+  for (const slug of [
+    'forum-customizer',
+    'ancestor-calendar',
+    'tracktest-arena',
+    'minerva-connect',
+  ]) {
+    const next =
+      slug === 'minerva-connect'
+        ? null
+        : tour.waitForResponse(
+            (r) => r.url().includes('/assets/projects/') && r.url().endsWith('.webp') && r.ok(),
+            { timeout: 6000 },
+          );
+    await flight.getByRole('button', { name: 'Next project' }).click();
+    if (next) await next;
+    assert.ok((await project.getAttribute('href')).endsWith(slug));
+  }
+  await tour.keyboard.press('ArrowRight');
+  assert.equal(await flight.getAttribute('data-at'), 'piano');
+  await flight.locator('[data-listen]').click();
+  await tour.waitForFunction(() => document.querySelector('#melody').currentTime > 1.2);
+  await tour.keyboard.press('a');
+  assert.ok(await tour.locator('#melody').evaluate((el) => el.paused));
+  await flight.locator('[data-listen]').click();
+  await tour.waitForFunction(() => !document.querySelector('#melody').paused);
+  await tour.mouse.click(683, 520);
+  assert.ok(await tour.locator('#melody').evaluate((el) => el.paused));
+  await tour.keyboard.press('ArrowRight');
+  assert.equal(await flight.getAttribute('data-at'), 'books');
+  await flight.getByRole('button', { name: 'Next essay' }).click();
+  assert.match(
+    await flight.locator('[data-panel=books] a:visible').getAttribute('href'),
+    /debugging-is-fun-until-it-isnt/,
+  );
+  await flight.locator('[data-stop=club]').click();
+  assert.match(
+    await flight.locator('[data-panel=club] a:visible').getAttribute('href'),
+    /minerva-fc$/,
+  );
+  await flight.locator('[data-lights]').click();
+  assert.equal(await tour.locator('html').getAttribute('data-theme'), 'dark');
+  await tour.keyboard.press('Escape');
+  await tour.locator('.stage.rendered canvas').waitFor();
+  assert.ok(await tour.locator('[data-enter]').evaluate((el) => el === document.activeElement));
+  await tour.close();
+  console.log(
+    'Studio entry, project slides, piano keys, essays, club, lights and keyboard exit passed.',
+  );
+
+  const small = await open(mobile);
+  await small.locator('[data-enter]').tap();
+  await small.locator('#flight canvas').waitFor();
+  for (const station of ['desk', 'club', 'piano', 'books']) {
+    await small.locator('[data-stop=' + station + ']').tap();
+    await small.waitForFunction(
+      () => !!document.querySelector('#flight [data-panel]:not([hidden]) a:not([hidden])'),
+    );
+    const box = await small.locator('[data-panel=' + station + ']').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 375 && box.y + box.height <= 812);
+  }
+  await small.locator('[data-outside]').tap();
+  await small.locator('.stage canvas').waitFor();
+  await small.locator('[data-enter]').tap();
+  await small.locator('#flight canvas').waitFor();
+  await small.locator('[data-stop=books]').tap();
+  await small.waitForTimeout(150);
+  await small.touchscreen.tap(147, 403);
+  await small.waitForURL('**/chess-has-a-serious-problem');
+  assert.ok((await small.locator('.prose').first().innerText()).length > 300);
+  await small.close();
+  console.log('Touch tour, repeat entry, and opening an article by tapping a 3D book passed.');
+
   const fallback = await open(mobile, true);
   await fallback.locator('.stage').hover();
   await fallback.locator('.turn').waitFor({ state: 'hidden' });
@@ -108,6 +188,7 @@ try {
     await fallback.locator('.room-poster').evaluate((p) => getComputedStyle(p).backgroundImage),
     /room-780\.webp/,
   );
+  assert.ok(await fallback.locator('[data-work]').isVisible());
   await checkAudio(fallback);
   await fallback.locator('[data-pin=writing]').tap();
   await fallback.locator('.posts a').first().click();

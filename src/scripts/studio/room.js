@@ -17,6 +17,7 @@ import {
   oak,
   group,
   box,
+  paint,
   print,
   shadow,
   cylinder,
@@ -174,10 +175,10 @@ function piano(parent, score) {
   box(bench, trim, 0, 0.57, 0, 1.25, 0.11, 0.52, 0.023);
   box(bench, '#853d2d', 0, 0.67, 0, 1.32, 0.145, 0.6, 0.07);
   for (let x = -2; x <= 2; x++) cylinder(bench, '#532d27', x * 0.235, 0.743, 0, 0.022, 0.008);
-  return { object: g, play };
+  return { object: g, play, keyboard };
 }
 
-function workstation(parent, crest) {
+function workstation(parent, art) {
   const wall = group(parent, -2.53, 0, 0, pi / 2);
   const desk = group(wall, 0.11, 0);
   shadow(desk, 0, 0.015, 0.66, 4.5, 2.15, 0.72);
@@ -194,7 +195,7 @@ function workstation(parent, crest) {
   box(computer, black, 0, 0.038, 0, 0.61, 0.055, 0.37, 0.022);
   box(computer, black, 0, 0.26, 0, 0.14, 0.42, 0.09, 0.025);
   box(computer, black, 0, 0.718, 0, 1.735, 1.005, 0.115, 0.055);
-  print(computer, terminal(), 0, 0.72, 0.059, 1.61, 0.891);
+  const screen = print(computer, terminal(), 0, 0.72, 0.059, 1.61, 0.891);
   box(computer, '#415151', 0.02, 0.013, 0.51, 1.71, 0.018, 0.512, 0.008);
   box(computer, '#eadfca', -0.135, 0.049, 0.52, 1.061, 0.059, 0.36, 0.018);
   for (let j = 0; j < 4; j++)
@@ -214,7 +215,7 @@ function workstation(parent, crest) {
   cylinder(desk, '#fff0cd', 1.06, 1.28, 0.927, 0.13, 0.284);
   cylinder(desk, '#402427', 1.06, 1.425, 0.925, 0.105, 0.01);
   ring(desk, '#fff0cd', 1.19, 1.29, 0.928, 0.077, 0.025);
-  plant(desk, -1.45, 1.142, 0.51, 0.675, '#be5634');
+  plant(desk, -1.45, 1.142, 0.51, 0.428, '#be5634');
   // Jointed desk lamp.
   const lamp = group(desk, 1.47, 1.14, 0.33);
   cylinder(lamp, black, 0, 0.034, 0, 0.195, 0.068);
@@ -236,7 +237,44 @@ function workstation(parent, crest) {
   for (const s of [-1, 1])
     rod(shelf, black, 0.029, [s * 1.03, -0.302, 0.01], [s * 1.03, -0.04, 0.42]);
   const library = group(shelf, -1.255, 0.05, 0.23);
-  books(library, 0, 0, 0, 11, 1.1);
+  books(library, 0, 0, 0, 6, 1.1);
+  const volumes = [false, true].map((debug, i) => {
+    const volume = group(library, 1.015 + i * 0.49, 0.322, 0.064, i ? -0.075 : 0.06);
+    const binding = debug ? '#1a4849' : '#a13220';
+    box(volume, binding, 0, 0, 0, 0.46, 0.64, 0.113, 0.016);
+    box(volume, ivory, 0.013, 0, 0, 0.44, 0.617, 0.087, 0.006);
+    const cover = paint(460, 640, (c) => {
+      c.fillStyle = binding;
+      c.fillRect(0, 0, 460, 640);
+      c.strokeStyle = c.fillStyle = '#ffe9ba';
+      c.lineWidth = 3;
+      c.strokeRect(18, 18, 424, 604);
+      c.textAlign = 'center';
+      c.font = 'bold 18px monospace';
+      c.fillText('E M M A N U E L   A N G E L O - H Y U W A', 230, 67, 380);
+      c.font = debug ? 'bold 55px monospace' : 'bold 64px Georgia, serif';
+      const lines = debug
+        ? ['Debugging', 'is fun,', 'until it isn’t']
+        : ['Chess Has', 'a Serious', 'Problem'];
+      lines.forEach((line, i) => c.fillText(line, 230, 169 + i * 70, 373));
+      if (debug) {
+        c.fillStyle = '#aafccf';
+        c.font = 'bold 118px monospace';
+        c.fillText('>_', 230, 485);
+        c.font = '20px monospace';
+        c.fillText('[     0 errors     ]', 230, 568);
+      } else {
+        c.font = '190px serif';
+        c.fillText('♞', 230, 508);
+        for (let i = 0; i < 11; i++)
+          for (let j = 0; j < 2; j++)
+            if ((i + j) % 2 === 0) c.fillRect(65 + 30 * i, 535 + 30 * j, 30, 30);
+      }
+    });
+    print(volume, cover, 0, 0, 0.058, 0.453, 0.633);
+    batch(volume);
+    return volume;
+  });
   plant(shelf, 0.93, 0.05, 0.217, 0.73);
   for (let i = 0; i < 8; i++) {
     const y = 0.21 - i * 0.087;
@@ -252,12 +290,21 @@ function workstation(parent, crest) {
     ).rotation.z = i % 2 ? 0.73 : -0.71;
   }
   // A framed club pennant using the original gold artwork.
-  const frame = group(wall, -1.621, 2.9, 0.07);
-  box(frame, walnut, 0, 0, 0, 1.13, 1.43, 0.104, 0.018);
-  box(frame, ivory, 0, 0, 0.056, 1.041, 1.34, 0.019);
-  box(frame, '#143f34', 0, 0, 0.068, 0.911, 1.21, 0.01);
-  print(frame, crest, 0, 0, 0.077, 0.734, 0.864);
+  const frame = group(wall, -1.621, 3.01, 0.07);
+  const emblem = group(frame);
+  emblem.scale.setScalar(0.85);
+  box(emblem, walnut, 0, 0, 0, 1.13, 1.43, 0.104, 0.018);
+  box(emblem, ivory, 0, 0, 0.056, 1.041, 1.34, 0.019);
+  box(emblem, '#143f34', 0, 0, 0.068, 0.911, 1.21, 0.01);
+  print(emblem, art.crest, 0, 0, 0.077, 0.734, 0.864);
 
+  [art.club, art.cup].forEach((texture, i) => {
+    const card = group(frame, i ? 0.48 : -0.46, -0.948, 0.04 + i * 0.083);
+    card.rotation.z = i ? -0.104 : 0.087;
+    box(card, ivory, 0, 0, 0, 1.035, 0.75, 0.027, 0.008);
+    print(card, texture, 0, 0.044, 0.015, 0.971, i ? 0.633 : 0.55);
+    sphere(card, '#c53c21', 0, 0.33, 0.043, 0.042);
+  });
   const chair = group(parent, -0.58, 0, 0.407, 1.93);
   shadow(chair, 0, 0.048, 0, 1.96, 1.77, 0.66);
   cylinder(chair, black, 0, 0.4, 0, 0.074, 0.52);
@@ -270,16 +317,20 @@ function workstation(parent, crest) {
   box(chair, '#c67236', 0, 1.14, -0.405, 0.972, 0.87, 0.178, 0.083).rotation.x = -0.12;
   for (const s of [-1, 1])
     rod(chair, walnut, 0.034, [s * 0.41, 0.72, -0.3], [s * 0.41, 1.24, -0.48]);
-  return { computer, library, frame, bulb, halo, lamp };
+  batch(chair);
+  return { computer, library, frame, bulb, halo, lamp, screen, volumes, chair };
 }
 
 export function buildRoom(scene, art) {
   const model = group(scene);
   const city = room(model, art);
   const instrument = piano(model, art.score);
-  const { computer, library, frame, bulb, halo, lamp } = workstation(model, art.crest);
+  const { computer, library, frame, bulb, halo, lamp, screen, volumes, chair } = workstation(
+    model,
+    art,
+  );
   plant(model, 2.242, 0, -1.23, 0.895, '#c46a41');
-  plant(model, -1.99, 0, 2.146, 1.32, '#e8dcc0');
+  plant(model, -1.71, 0, 2.23, 0.996, '#e8dcc0');
   const ball = football(model, 1.74, 1.48, 0.39);
   for (const object of [computer, library, frame, ball, lamp]) batch(object);
   batch(model);
@@ -317,6 +368,10 @@ export function buildRoom(scene, art) {
   }
   return {
     illuminate,
+    screen,
+    volumes,
+    chair,
+    keyboard: instrument.keyboard,
     play: instrument.play,
     targets: {
       lamp: [lamp],

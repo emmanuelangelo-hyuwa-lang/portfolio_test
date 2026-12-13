@@ -1,4 +1,5 @@
 ---
+import Flight from './Flight.astro';
 import { blogHost } from '../data/blog.mjs';
 import { notes } from '../data/melody.mjs';
 ---
@@ -8,7 +9,7 @@ import { notes } from '../data/melody.mjs';
     <div
       class="room-poster"
       role="img"
-      aria-label="A miniature Tokyo studio with a piano, a coding desk and a Minerva FC pennant."
+      aria-label="A flying studio above Tokyo with a piano, a coding desk and a Minerva FC pennant."
     ></div>
     <canvas aria-hidden="true"></canvas>
     <a data-pin="work" href="/projects.html" aria-label="Explore my projects">
@@ -43,7 +44,13 @@ import { notes } from '../data/melody.mjs';
     src="/assets/music/melody-preview.mp3"
   ></audio>
 </div>
+<Flight />
 <script>
+  import { tour } from '../scripts/studio/flight.js';
+  const dialog = document.querySelector('#flight');
+  const enter = document.querySelector('[data-enter]');
+  const work = document.querySelector('[data-work]');
+  let launch;
   const stage = document.querySelector('.stage');
   const audio = document.querySelector('#melody');
   const buttons = document.querySelectorAll('[data-listen]');
@@ -55,7 +62,13 @@ import { notes } from '../data/melody.mjs';
   function tick() {
     const ms = audio.currentTime * 1000;
     const active = new Set();
-    if (model && !audio.paused && !motion.matches && !document.hidden) {
+    if (
+      model &&
+      !audio.paused &&
+      !motion.matches &&
+      !stage.closest('.cover').classList.contains('still') &&
+      !document.hidden
+    ) {
       for (const [note, start, end] of intervals)
         if (ms >= start && ms < end - 34) active.add(note);
       animation = requestAnimationFrame(tick);
@@ -92,6 +105,7 @@ import { notes } from '../data/melody.mjs';
   }
   audio.addEventListener('play', sync);
   audio.addEventListener('pause', sync);
+  document.querySelector('#pause-gravity').addEventListener('click', () => queueMicrotask(sync));
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => audio.pause());
@@ -106,6 +120,7 @@ import { notes } from '../data/melody.mjs';
     });
     if (!gl) return;
     model = await mount(stage, gl);
+    launch = tour(model, audio, canvas);
     sync();
   }
 
@@ -121,11 +136,24 @@ import { notes } from '../data/melody.mjs';
       .catch((error) => console.warn('Showing studio illustration', error))
       .finally(() => {
         stage.classList.remove('loading');
-        tools.hidden = !model;
+        tools.hidden = enter.hidden = !model;
+        work.hidden = !!model;
       }));
   }
   if (enabled) {
-    tools.hidden = false;
+    tools.hidden = enter.hidden = false;
+    work.hidden = true;
+    enter.addEventListener('pointerenter', load, { once: true });
+    enter.addEventListener('click', async () => {
+      const label = enter.querySelector('b');
+      label.textContent = 'Boarding…';
+      enter.setAttribute('aria-busy', 'true');
+      await load();
+      label.textContent = 'Enter studio';
+      enter.removeAttribute('aria-busy');
+      if (launch && !dialog.open && enter.offsetWidth) launch();
+      else if (!model) work.focus();
+    });
     studio.addEventListener('pointermove', load, { once: true });
     studio.addEventListener('focusin', load, { once: true });
     audio.addEventListener('play', load, { once: true });
@@ -136,13 +164,14 @@ import { notes } from '../data/melody.mjs';
       });
     }
     canvas.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (dialog.open || !e.isPrimary || e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
       model?.hover(null);
       load();
     });
     canvas.addEventListener('pointermove', (e) => {
+      if (dialog.open) return;
       if (!drag) {
         if (e.pointerType === 'mouse') model?.hover(e);
         return;

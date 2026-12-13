@@ -18,12 +18,14 @@ Use Node 24 and run `npm ci`, `npm run build`, then `npm run preview`. The compl
 
 `vercel.json` serves the blog index and posts on the blog host. The site emits `home.html` for the portfolio root so a physical index cannot shadow the blog rewrite. Keep redirects above rewrites. The Vercel project has an additional enabled host-specific 307 for `www.hyuwa.dev/extension`. The repository fallback uses the same store destination. The apex domain redirects to www at the domain level.
 
-## Tokyo studio experiment
+## Flying studio experiment
 
-The homepage starts with a still of the miniature room. Moving over it, using a control or starting Melody loads Three.js. The scene redraws when the camera, lighting or piano keys change. With data saving enabled or WebGL 2 unavailable, the poster and HTML controls still work. With JavaScript off, the music link opens the standalone player.
+The homepage starts with a still of the miniature room. Moving over it, using a control or starting Melody loads Three.js. The fans and windsock animate only while the ship is in view. Pause motion also stops the sky effects and camera transitions. With data saving enabled or WebGL 2 unavailable, the poster and HTML controls still work. With JavaScript off, the music link opens the standalone player.
 
-- Edit the models in `src/scripts/studio/room.js` and the camera and link positions in `src/scripts/studio/view.js`. The lamp uses the same theme switch as the header.
-- The two Tokyo window illustrations are generated artwork. The room stills in `public/assets/studio/room*.webp` are transparent renders at the default camera angle, with the HTML controls hidden. When changing the layout, update those stills and the fallback positions in `src/styles/studio.css`.
+- Enter studio opens a full-screen tour. Use the arrow keys to switch between desk, piano, books and club. Escape returns to the homepage. Click the monitor, either book or the crest to follow the corresponding link.
+- The desk and bookshelf selections live in `src/components/Flight.astro`. Their labels and links come from the site’s project and article data. Free play uses short Web Audio tones on the keys or the A through K home row.
+- Edit the models in `src/scripts/studio/room.js` and `src/scripts/studio/airship.js`, and the camera and link positions in `src/scripts/studio/view.js`. The lamp uses the same theme switch as the header.
+- The day and night panoramas and both Tokyo window illustrations are generated artwork. The room stills in `public/assets/studio/room*.webp` are transparent renders at the default camera angle, with the HTML controls hidden. When changing the layout, update those stills and the fallback positions in `src/styles/studio.css`.
 - The build uses `midi-file` to read note timings from `melody.mid`. The browser plays the existing preview MP3 and uses its playback clock for the key animation. Check the timing again before replacing that audio.
 - With the preview running and `CHROME_PATH` set, run `node scripts/verify-studio.mjs`. Set `PREVIEW_URL` to check a Vercel branch preview instead.
 

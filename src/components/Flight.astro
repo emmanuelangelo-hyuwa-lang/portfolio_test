@@ -1,0 +1,117 @@
+---
+import { blogHost, posts } from '../data/blog.mjs';
+import projects from '../data/projects.json';
+import '../styles/flight.css';
+
+const work = [
+  ['minerva-connect', 'connect-1200'],
+  ['forum-customizer', 'forum-1280'],
+  ['ancestor-calendar', 'ancestor-1200'],
+  ['tracktest-arena', 'arena-1200'],
+].map(([slug, photo]) => ({ ...projects.find((p) => p.slug === slug), photo }));
+const essays = ['chess-has-a-serious-problem', 'debugging-is-fun-until-it-isnt'].map(
+  (slug) => posts.find((p) => p.slug === slug) ?? { title: 'All writing', slug: '' },
+);
+const stations = [
+  ['desk', 'Desk', 'M3 4h18v12H3zM8 20h8M12 16v4'],
+  ['piano', 'Piano', 'M3 4h18v16H3zM9 4v16M15 4v16M8 5v8h2V5M14 5v8h2V5'],
+  ['books', 'Books', 'M4 4v16M8 4v16M12 4v16M15 5l5 14'],
+  ['club', 'Club', 'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM9 12l2 2 4-5'],
+];
+---
+
+<dialog id="flight" aria-label="Explore Angelo’s studio">
+  <div class="panorama"></div>
+  <button data-outside autofocus>
+    <span aria-hidden="true">←</span> Outside
+  </button>
+  <nav aria-label="Studio stops">
+    {stations.map(([id, name, d]) => (
+      <button data-stop={id} aria-pressed={id === 'desk'}>
+        <svg
+          aria-hidden="true"
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d={d} />
+        </svg>
+        {name}
+      </button>
+    ))}
+  </nav>
+  <button data-lights aria-label="Switch studio lighting">
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    >
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1" />
+    </svg>
+  </button>
+  <div class="flight-info">
+    <div data-panel="desk">
+      <button data-step="-1" aria-label="Previous project">
+        ←
+      </button>
+      <div aria-live="polite">
+        {work.map(({ slug, photo, name }, i) => (
+          <a
+            data-screen={'/assets/projects/' + photo + '.webp'}
+            href={'/projects/' + slug}
+            hidden={i !== 0}
+          >
+            <small>
+              Project 0{i + 1} / 0{work.length}
+            </small>
+            {name} ↗
+          </a>
+        ))}
+      </div>
+      <button data-step="1" aria-label="Next project">
+        →
+      </button>
+    </div>
+    <div data-panel="piano" hidden>
+      <small class="play-tip">Tap the keys or use A S D F G H J K</small>
+      <button data-listen>
+        <span>Play Melody</span>
+      </button>
+      <a href="/music">Sheet music ↗</a>
+    </div>
+    <div data-panel="books" hidden>
+      <button data-step="-1" aria-label="Previous essay">
+        ←
+      </button>
+      <div aria-live="polite">
+        {essays.map(({ title, slug }, i) => (
+          <a href={blogHost + '/' + slug} hidden={i !== 0}>
+            <small>
+              Essay 0{i + 1} / 0{essays.length}
+            </small>
+            {title} ↗
+          </a>
+        ))}
+      </div>
+      <button data-step="1" aria-label="Next essay">
+        →
+      </button>
+    </div>
+    <div data-panel="club" hidden>
+      <a href="/projects/minerva-fc">
+        <small>Football club</small>Minerva FC ↗
+      </a>
+    </div>
+  </div>
+</dialog>

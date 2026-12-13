@@ -33,6 +33,23 @@ import { notes } from '../data/melody.mjs';
     <button aria-label="Turn room right" data-turn="1">
       →
     </button>
+    <button data-zoom aria-label="Follow Angelo" aria-pressed="false" title="Follow Angelo">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+      <span>Follow</span>
+    </button>
     <button aria-label="Reset room view" title="Reset view" data-turn="0">
       ↺
     </button>
@@ -124,8 +141,7 @@ import { notes } from '../data/melody.mjs';
     sync();
   }
 
-  // Keep the illustrated links usable immediately. Only create the renderer on
-  // intent, and preserve a drag begun before the dynamic import resolves.
+  // Keep the illustrated links usable immediately, including on low-data devices.
   const canvas = stage.querySelector('canvas');
   const tools = stage.nextElementSibling;
   const studio = stage.parentElement;
@@ -141,6 +157,15 @@ import { notes } from '../data/melody.mjs';
       }));
   }
   if (enabled) {
+    const approach = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || motion.matches) return;
+        approach.disconnect();
+        load();
+      },
+      { rootMargin: '0px 0px 65% 0px' },
+    );
+    approach.observe(stage);
     tools.hidden = enter.hidden = false;
     work.hidden = true;
     enter.addEventListener('pointerenter', load, { once: true });
@@ -160,7 +185,8 @@ import { notes } from '../data/melody.mjs';
     for (const button of tools.querySelectorAll('button')) {
       button.addEventListener('click', async () => {
         await load();
-        model?.rotate(Number(button.dataset.turn));
+        if (button.hasAttribute('data-zoom')) model?.follow();
+        else model?.rotate(Number(button.dataset.turn));
       });
     }
     canvas.addEventListener('pointerdown', (e) => {

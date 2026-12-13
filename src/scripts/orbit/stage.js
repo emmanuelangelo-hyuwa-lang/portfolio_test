@@ -43,7 +43,7 @@ function direct(actor, state) {
     pitch = -0.01 + fly * 0.27;
     yaw = -fly * 1.334;
     bank = fly * 1.034;
-    scale = (mobile ? 0.943 : 0.849) * (1 + 0.153 * fly) * (1 - smooth(p, 0.34, 0.743));
+    scale = (mobile ? 0.96 : 0.887) * (1 + 0.153 * fly) * (1 - smooth(p, 0.34, 0.743));
   } else if (p < 2.54) {
     const launch = smooth(p, 1.38, 1.857);
     const leave = smooth(p, 2.149, 2.573);
@@ -58,9 +58,9 @@ function direct(actor, state) {
     yaw = -(1 - launch) * pi * 2;
     bank = -pi * 2 * stunt + 0.22 * leave;
     scale = launch * (mobile ? 0.65 : 0.504) * (1 - leave);
-  } else if (p < 3.403) {
+  } else if (p < 3.476) {
     const land = smooth(p, 2.54, 2.886);
-    const out = smooth(p, 3.134, 3.403);
+    const out = smooth(p, 3.134, 3.476);
     x = (mobile ? 0 : 0.204) * wide + 0.21 - 0.48 * out;
     y = (mobile ? 0.144 : -0.072) + out * 0.41;
     z = -3 * (1 - land) + 3.872 * out;
@@ -69,15 +69,17 @@ function direct(actor, state) {
     bank = out * 1.149;
     scale = (0.901 + 0.037 * land) * (1 - smooth(out, 0.39, 1));
   } else {
-    const arrive = smooth(p, 3.635, 3.91);
-    const exit = smooth(p, 4.117, 4.718);
-    x = (mobile ? 0 : -0.185) * wide - 0.123 + (1 - arrive) * 2 + exit * wide * 0.193;
-    y = -0.077 - (1 - arrive) * 2.9 + exit * 2.546;
-    z = -0.618 - 1.57 * (1 - arrive) + exit * 2.29;
-    yaw = exit * 2 * pi;
-    pitch = 0.162;
-    bank = -0.184 + exit * 0.85;
-    scale = arrive * (mobile ? 1.017 : 1.063) * (1 - exit);
+    const arrive = smooth(p, 3.513, 3.862);
+    // Swing up from behind the notebook and fly into the studio.
+    const exit = smooth(p, 4.17, 4.924);
+    const swoop = Math.sin(pi * exit);
+    x = (mobile ? 0 : lerp(-0.185, 0.18, exit)) * wide - 0.123 + (1 - arrive) * 2;
+    y = -0.077 - (1 - arrive) * 2.9 + swoop * 0.5;
+    z = -0.618 - 1.57 * (1 - arrive) + swoop * 2.1;
+    yaw = 0.48 * swoop;
+    pitch = 0.162 - 0.19 * swoop;
+    bank = -0.184 - 0.71 * swoop;
+    scale = arrive * (mobile ? 1.017 : 1.063) * (1 - smooth(exit, 0.24, 1));
   }
   actor.visible = scale > 0.003;
   actor.position.set(x, y + 0.061 * sway, z);
@@ -127,8 +129,8 @@ function dress(prop, index, state) {
     prop.rotation.set(my * 0.049, mx * 0.062, -0.061 + b * 1.731);
     size = a * (1 - b);
   } else {
-    const a = smooth(p, 3.493, 3.892);
-    const b = smooth(p, 4.113, 4.829);
+    const a = smooth(p, 3.373, 3.842);
+    const b = smooth(p, 4.113, 4.714);
     prop.position.set(
       (mobile ? 0 : -0.185) * wide + wide * 0.185 * b,
       drift - 3.72 * (1 - a) - 1.947 * b,
@@ -136,7 +138,7 @@ function dress(prop, index, state) {
     );
     prop.rotation.set(
       0.046 * my - 1.143 * (1 - a),
-      0.279 * hold + 0.104 * mx + pi * b,
+      0.279 * hold + 0.104 * mx + 0.7 * b,
       0.027 - (1 - a) * 0.449 - 0.359 * b,
     );
     size = (mobile ? 0.908 : 0.878) * a * (1 - b);
@@ -166,7 +168,12 @@ export function present(canvas, gl, redraw) {
   const { actor, pose } = angelo(cast);
   const glide = glider(cast);
   const sets = worlds.map((build) => ({ prop: group(cast), build }));
+  function prepare(index) {
+    const set = sets[index];
+    if (set) set.run ??= set.build(set.prop, redraw);
+  }
   return {
+    prepare,
     resize(w, h) {
       const scale = Math.min(devicePixelRatio, 1.65, 2000 / w, 1650 / h);
       renderer.setSize(Math.round(w * scale), Math.round(h * scale), false);
@@ -193,7 +200,7 @@ export function present(canvas, gl, redraw) {
       sets.forEach((set, index) => {
         const settled = dress(set.prop, index, shot);
         if (!set.prop.visible) return;
-        set.run ??= set.build(set.prop, redraw);
+        prepare(index);
         set.run({ ...shot, settled, phase: p - index, action: action[index], turn: turn[index] });
       });
       renderer.render(scene, camera);

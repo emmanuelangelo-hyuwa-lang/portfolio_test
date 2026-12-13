@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { image } from './objects.js';
 import { buildRoom } from './room.js';
+import { resident } from './resident.js';
 import { sparks } from './sparks.js';
 import { airship } from './airship.js';
 
@@ -44,13 +45,14 @@ export async function mount(stage, gl) {
     image('/assets/club-720.webp'),
     image('/assets/projects/cup-720.webp'),
   ]);
-  const { targets, illuminate, play, screen, volumes, chair, keyboard } = buildRoom(scene, {
+  const { targets, illuminate, play, screen, volumes, chair, ball, keyboard } = buildRoom(scene, {
     city,
     score,
     crest,
     club,
     cup,
   });
+  const animate = resident(scene, chair, ball, screen);
   const notes = sparks(keyboard);
   const desktop = screen.material.map;
   const plane = airship(scene);
@@ -62,7 +64,7 @@ export async function mount(stage, gl) {
     work: new Vector3(-2.0, 1.93, 0.04),
     writing: new Vector3(-2.21, 3.27, -0.43),
     piano: new Vector3(0.99, 1.38, -1.72),
-    club: new Vector3(1.73, 0.59, 1.48),
+    club: new Vector3(1.95, 0.39, 1.13),
   };
   controls.lamp = document.querySelector('[data-theme-toggle]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,6 +79,18 @@ export async function mount(stage, gl) {
     last = 0,
     elapsed = 0,
     lost = false;
+  const followButton = cover.querySelector('[data-zoom]');
+  let following = false,
+    magnification = 0;
+  function follow(enable = !following) {
+    following = enable;
+    stage.classList.toggle('following', enable);
+    followButton.setAttribute('aria-pressed', String(enable));
+    followButton.querySelector('span').textContent = enable ? 'Wide' : 'Follow';
+    followButton.title = enable ? 'Show the whole studio' : 'Follow Angelo';
+    lastProjected = null;
+    wake();
+  }
   const outside = () => [0, 1.4, 0, goal, tilt, 40, 10.77, 11.67];
   // Shift the lens inside the full canvas. This keeps the entire airframe visible
   // as it crosses the original boundaries of its place on the homepage.
@@ -98,9 +112,17 @@ export async function mount(stage, gl) {
   }
   function draw() {
     if (lost) return;
+    const focus = animate(elapsed, view[5]);
     const [x, y, z, yaw, pitch, distance, height, width] = view;
+    // Ease the camera in the same space as the desk and rug. Rotation still
+    // works while following. The flight dialog always owns its own framing.
+    const k = station ? 0 : MathUtils.smoothstep(magnification, 0, 1);
+    const cx = lerp(x, focus.x + 0.064, k),
+      cy = lerp(y, focus.y + 0.226, k),
+      cz = lerp(z, focus.z + 0.081, k);
     const phi = degToRad(yaw),
-      theta = degToRad(pitch);
+      theta = degToRad(pitch - 12 * k);
+    camera.near = Math.max(0.037, distance * 0.05);
     camera.fov =
       (Math.atan(Math.max(height, width / camera.aspect) / (2 * distance)) * 360) / Math.PI;
     if (offset) {
@@ -108,19 +130,17 @@ export async function mount(stage, gl) {
       camera.zoom = lerp(1, scale, offset);
       camera.setViewOffset(w, h, -dx * offset, -dy * offset, w, h);
     } else {
-      camera.zoom = 1;
+      camera.zoom = 1 + 1.78 * k;
       camera.clearViewOffset();
     }
     camera.position.set(
-      x + distance * Math.sin(phi) * Math.cos(theta),
-      y + distance * Math.sin(theta),
-      z + distance * Math.cos(phi) * Math.cos(theta),
+      cx + distance * Math.sin(phi) * Math.cos(theta),
+      cy + distance * Math.sin(theta),
+      cz + distance * Math.cos(phi) * Math.cos(theta),
     );
-    camera.lookAt(x, y, z);
-    // Slide the chair under and away from the lens as the camera comes in.
-    chair.position.z = 0.407 + 1.25 * clamp((8 - distance) / 5, 0, 1);
+    camera.lookAt(cx, cy, cz);
     renderer.render(scene, camera);
-    if (!station && view !== lastProjected) {
+    if (!station && !k && view !== lastProjected) {
       lastProjected = view;
       for (const [id, v] of Object.entries(anchors)) {
         const { x, y } = v.clone().project(camera);
@@ -155,7 +175,10 @@ export async function mount(stage, gl) {
       !raf &&
       !lost &&
       !document.hidden &&
-      (flight || (notes.active && (station || visible)) || (!station && visible && !still()))
+      (magnification !== Number(following) ||
+        flight ||
+        (notes.active && (station || visible)) ||
+        (!station && visible && !still()))
     )
       raf = requestAnimationFrame(frame);
   }
@@ -163,6 +186,10 @@ export async function mount(stage, gl) {
     raf = 0;
     if (lost || document.hidden) return;
     let landed = false;
+    if (magnification !== Number(following)) {
+      const delta = still() ? 1 : Math.min(64, now - last) / 670;
+      magnification = clamp(magnification + (following ? delta : -delta), 0, 1);
+    }
     if (flight) {
       const { from, to, start, duration, initialOffset, departing } = flight;
       const t = still() ? 1 : clamp((now - start) / duration, 0, 1);
@@ -176,7 +203,7 @@ export async function mount(stage, gl) {
         view = to;
         flight = null;
       }
-    } else if (now - last < 40) {
+    } else if (now - last < 32 && magnification === Number(following) && !still()) {
       wake();
       return;
     }
@@ -222,6 +249,7 @@ export async function mount(stage, gl) {
   function fallback() {
     lost = true;
     dialog.close();
+    follow(false);
     stage.classList.remove('rendered');
     stage.nextElementSibling.hidden = true;
     enter.hidden = true;
@@ -265,9 +293,11 @@ export async function mount(stage, gl) {
       camera,
     );
   }
+  const clickable = Object.values(targets).flat();
   function pick(e) {
+    if (following) return;
     aim(e);
-    let obj = ray.intersectObjects(scene.children, true)[0]?.object;
+    let obj = ray.intersectObjects(clickable, true)[0]?.object;
     while (obj) {
       for (const [key, meshes] of Object.entries(targets))
         if (meshes.includes(obj)) return controls[key];
@@ -287,7 +317,10 @@ export async function mount(stage, gl) {
   stage.classList.add('rendered');
   wake();
   return {
+    follow,
     visit(name) {
+      follow(false);
+      magnification = 0;
       const first = !station;
       mark(null);
       station = name;
@@ -365,7 +398,10 @@ export async function mount(stage, gl) {
     rotate(delta) {
       autoTurn = false;
       if (delta) turn(goal + delta * 16, tilt);
-      else turn(43, 28);
+      else {
+        follow(false);
+        turn(43, 28);
+      }
     },
     keys(active) {
       play(active);

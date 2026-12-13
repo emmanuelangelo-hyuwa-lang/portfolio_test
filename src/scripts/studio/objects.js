@@ -235,7 +235,6 @@ export function football(parent, x, z, r) {
       black,
     );
   }
-  shadow(parent, x, 0.01, z, r * 3, r * 2.9, 0.88);
   ball.rotation.set(0.1, 0.23, 0.2);
   return ball;
 }

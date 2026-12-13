@@ -64,9 +64,17 @@ let mx = 0,
 function request() {
   if (!frame && !document.hidden && distance) frame = requestAnimationFrame(update);
 }
+// Build the next set between frames, before it is needed by a scroll.
+function prepareNext(n) {
+  if (!model || paused || n >= 4 || !('requestIdleCallback' in window)) return;
+  window.requestIdleCallback(() => {
+    if (n === active && shown && !paused) model?.prepare(n + 1);
+  });
+}
 function changeChapter(n) {
   if (n === active) return;
   active = n;
+  prepareNext(n);
   announce('');
   controls.forEach((btn, j) => {
     if (j === n) btn.setAttribute('aria-current', 'step');
@@ -75,7 +83,7 @@ function changeChapter(n) {
   counter.textContent = '0' + (n + 1);
   if (n === 5) return;
   reel.dataset.frame = n;
-  actor.querySelector('i').textContent = invitations[n][0];
+  actor.querySelector('i').textContent = n === 4 && turn[4] % 2 ? 'Turn back' : invitations[n][0];
   actor.setAttribute('aria-label', invitations[n][1]);
   // Keep only the active fallback in the network queue.
   if (!model) {
@@ -129,7 +137,13 @@ function paint({ p, i, u, arc, mobile }) {
     // The original studio starts to show behind the last sweep of the orbit.
     studio.style.translate = '0 ' + Math.min(0, window.scrollY - distance) + 'px';
     reel.style.clipPath =
-      'circle(' + Math.hypot(width, height) * 0.51 * (1 - reveal) + 'px at 50% 50%)';
+      'circle(' +
+      Math.hypot(width, height) * 0.51 * (1 - reveal) +
+      'px at ' +
+      (mobile ? 50 : 50 + 18 * reveal) +
+      '% ' +
+      (mobile ? 50 + 13 * reveal : 50) +
+      '%)';
   } else {
     studio.style.removeProperty('translate');
     reel.style.removeProperty('clip-path');
@@ -166,7 +180,8 @@ function paint({ p, i, u, arc, mobile }) {
     (i % 2 ? -9 : 9) * arc +
     'deg)';
 }
-let lastPosition = -1;
+let lastPosition = -1,
+  pageProgress = 0;
 function update(now) {
   frame = 0;
   if (!distance || document.hidden) return;
@@ -184,8 +199,9 @@ function update(now) {
   const dt = Math.min((now - previous) / 1000, 0.064);
   previous = now;
   if (!paused) elapsed += dt;
-  const snap = paused || Math.abs(goal - position) < 0.0008 || goal === 5 || goal === 0;
-  position = snap ? goal : position + (goal - position) * (1 - Math.exp(-dt * 15));
+  const snap =
+    paused || Math.abs(goal - position) < 0.001 || (goal === 5 && window.scrollY > distance + 8);
+  position = snap ? goal : position + (goal - position) * (1 - Math.exp(-dt * 25));
   if (position >= 5) {
     reel.hidden = true;
     studio.style.removeProperty('translate');
@@ -197,9 +213,11 @@ function update(now) {
   shown = true;
   const p = paused ? Math.min(4, Math.round(position)) : position;
   const i = Math.floor(p),
-    u = smooth((p - i - 0.12) / 0.76),
+    u = smooth((p - i - 0.09) / 0.82),
     arc = Math.sin(Math.PI * u);
   const t = elapsed;
+  // Keep the position on reversal, even if the user taps mid-turn.
+  if (!paused) pageProgress = clamp(pageProgress + (turn[4] % 2 ? dt : -dt) / 0.78);
   const action = started.map((start) => t - start);
   if (action[3] >= 1.16 && reel.classList.contains('shooting')) reel.classList.remove('shooting');
   const wave = clamp(1 - action[0] / 1.8);
@@ -215,6 +233,7 @@ function update(now) {
     my,
     wave,
     action,
+    pageProgress,
     turn,
     announce,
     mobile: width <= height,
@@ -276,6 +295,7 @@ async function mount() {
     if (!gl) return;
     model = present(canvas, gl, request);
     model.resize(width, height);
+    if (active >= 0) prepareNext(active);
     lastPosition = -1;
 
     actor.hidden = paused;
@@ -293,9 +313,74 @@ canvas.addEventListener('webglcontextlost', () => {
   reel.classList.remove('rolling');
 });
 canvas.addEventListener('webglcontextrestored', mount);
+// Let the browser handle momentum, scrollbar position and touch scrolling.
+// Only finish a partly crossed scene after the gesture has gone quiet.
+let gestureStart,
+  settleTimer,
+  touching = false;
+function cancelSettle() {
+  clearTimeout(settleTimer);
+  gestureStart = undefined;
+}
+function gesture() {
+  if (!distance || paused || window.scrollY > distance + innerHeight) return;
+  // A passive wheel listener can see the new scrollY before "scroll" fires.
+  // The last requested position still holds the origin of that wheel tick.
+  gestureStart ??= goal;
+  queueSettle();
+}
+function queueSettle() {
+  if (gestureStart === undefined) return;
+  clearTimeout(settleTimer);
+  if (touching) return;
+  settleTimer = setTimeout(() => {
+    const from = gestureStart;
+    cancelSettle();
+    if (paused || !distance || window.scrollY >= distance || document.hidden) return;
+    const at = (window.scrollY * 5) / distance;
+    const nearest = Math.round(at);
+    const delta = at - from;
+    const fraction = Math.abs(at - nearest);
+    // Accumulate small wheel ticks inside the readable part of a chapter.
+    if (Math.abs(delta) < 0.002) return;
+    if (nearest === 5 && from < 4.79) {
+      jump(5);
+      return;
+    }
+    if (fraction < 0.13) return;
+    const next = delta > 0 ? Math.ceil(at) : Math.floor(at);
+    const departing = Math.round(from) === nearest && Math.abs(from - nearest) < fraction;
+    if (departing && fraction < 0.186) return;
+    jump(departing ? next : nearest);
+  }, 165);
+}
+window.addEventListener(
+  'wheel',
+  (e) => {
+    if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) gesture();
+  },
+  { passive: true },
+);
+window.addEventListener(
+  'touchstart',
+  () => {
+    touching = true;
+    gesture();
+  },
+  { passive: true },
+);
+function release() {
+  touching = false;
+  queueSettle();
+}
+window.addEventListener('touchend', release, { passive: true });
+window.addEventListener('touchcancel', release, { passive: true });
+window.addEventListener('pointerdown', cancelSettle, { passive: true });
+
 function read() {
   if (!distance) return;
-  goal = window.scrollY >= distance - 18 ? 5 : clamp((window.scrollY / distance) * 5, 0, 5);
+  queueSettle();
+  goal = window.scrollY >= distance - 12 ? 5 : clamp((window.scrollY / distance) * 5, 0, 5);
   if (goal < 5) {
     if (!shown) position = goal;
     if (goal > 0) load();
@@ -306,6 +391,8 @@ function load() {
   if (distance && goal < 5) loading ??= mount();
 }
 function fit() {
+  // A mobile address bar can resize mid-swipe without changing the track.
+  if (width !== innerWidth || distance !== track.offsetHeight) cancelSettle();
   distance = track.offsetHeight;
   width = innerWidth;
   height = innerHeight;
@@ -319,6 +406,7 @@ function fit() {
   read();
 }
 function jump(n) {
+  cancelSettle();
   const stop = clamp(n, 0, 5);
   window.scrollTo({
     top: Math.round((distance * stop) / 5),
@@ -331,6 +419,8 @@ track
 track.querySelector('[data-forward]').addEventListener('click', () => jump(active + 1));
 function skip(e) {
   e.preventDefault();
+  cancelSettle();
+  position = 5;
   window.scrollTo({ top: distance, behavior: 'instant' });
   studio.querySelector('a').focus({ preventScroll: true });
 }
@@ -353,6 +443,8 @@ new MutationObserver(() => {
   pause.title = paused ? 'Play motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);
   if (paused) {
+    cancelSettle();
+    pageProgress = turn[4] % 2;
     started.fill(-10);
     reel.classList.remove('shooting');
   }
@@ -361,12 +453,13 @@ new MutationObserver(() => {
 }).observe(studio, { attributes: true, attributeFilter: ['class'] });
 function interact() {
   if (active < 0 || active >= 5 || paused) return;
-  if (elapsed - started[active] < [0.42, 0.72, 1.18, 1.16, 0.87][active]) return;
+  if (elapsed - started[active] < [0.42, 0.72, 1.18, 1.16, 0][active]) return;
   if (active === 3) {
     reel.classList.add('shooting');
   }
   started[active] = elapsed;
   turn[active]++;
+  if (active === 4) actor.querySelector('i').textContent = turn[4] % 2 ? 'Turn back' : 'Turn page';
   announce(
     [
       'Angelo waves back.',
@@ -404,6 +497,7 @@ reel.addEventListener('pointerleave', () => {
 });
 window.addEventListener('keydown', (e) => {
   if (!shown || !distance) return;
+  cancelSettle();
   if (e.key === 'Escape') {
     skip(e);
     return;
@@ -421,12 +515,24 @@ window.addEventListener('keydown', (e) => {
     interact();
     return;
   }
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key)) {
+    e.preventDefault();
+    jump(active + (e.key.endsWith('Down') ? 1 : -1));
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
     jump(active + (e.key === 'ArrowRight' ? 1 : -1));
   }
 });
-reel.addEventListener('wheel', load, { passive: true, once: true });
+// Leave the initial paint to the poster. Prepare the interactive model before
+// the first scroll, even on devices with no hover event.
+window.addEventListener(
+  'load',
+  () => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 1200 });
+    else setTimeout(load, 480);
+  },
+  { once: true },
+);
 reel.addEventListener('focusin', load, { once: true });
 reel.addEventListener('pointerdown', load, { once: true });
 reel.addEventListener('pointermove', load, { once: true });

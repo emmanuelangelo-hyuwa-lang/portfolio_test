@@ -637,3 +637,45 @@
     font-size: 18px;
   }
 }
+
+/* A porthole onto the same live scene. The full room still rotates behind it. */
+.stage.rendered canvas {
+  clip-path: circle(72% at 50% 50%);
+  transition: clip-path 0.64s cubic-bezier(0.36, 0, 0.22, 1);
+}
+.stage.following canvas {
+  clip-path: circle(44% at 50% 50%);
+}
+.stage.following::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 85.1%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid #fff9;
+  box-shadow:
+    0 16px 50px #101b372b,
+    inset 0 0 24px #13102c36;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.stage.following [data-pin] {
+  visibility: hidden;
+}
+.studio .turn [data-zoom] {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  width: 78px;
+  border-radius: 100px;
+  padding: 0;
+}
+.studio .turn [data-zoom][aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cover.still .stage.rendered canvas {
+  transition: none;
+}

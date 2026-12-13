@@ -195,7 +195,7 @@ function workstation(parent, art) {
   box(computer, black, 0, 0.038, 0, 0.61, 0.055, 0.37, 0.022);
   box(computer, black, 0, 0.26, 0, 0.14, 0.42, 0.09, 0.025);
   box(computer, black, 0, 0.718, 0, 1.735, 1.005, 0.115, 0.055);
-  const screen = print(computer, terminal(), 0, 0.72, 0.059, 1.61, 0.891);
+  const screen = print(computer, terminal(), 0, 0.72, 0.064, 1.61, 0.891);
   box(computer, '#415151', 0.02, 0.013, 0.51, 1.71, 0.018, 0.512, 0.008);
   box(computer, '#eadfca', -0.135, 0.049, 0.52, 1.061, 0.059, 0.36, 0.018);
   for (let j = 0; j < 4; j++)
@@ -331,7 +331,7 @@ export function buildRoom(scene, art) {
   );
   plant(model, 2.242, 0, -1.23, 0.895, '#c46a41');
   plant(model, -1.71, 0, 2.23, 0.996, '#e8dcc0');
-  const ball = football(model, 1.74, 1.48, 0.39);
+  const ball = football(model, 1.77, 1.42, 0.288);
   for (const object of [computer, library, frame, ball, lamp]) batch(object);
   batch(model);
 
@@ -371,6 +371,7 @@ export function buildRoom(scene, art) {
     screen,
     volumes,
     chair,
+    ball,
     keyboard: instrument.keyboard,
     play: instrument.play,
     targets: {

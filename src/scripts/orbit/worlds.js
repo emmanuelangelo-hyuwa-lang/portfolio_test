@@ -186,8 +186,6 @@ function pitch(world, redraw) {
   const ball = football(holder, 0, 0, 0.624);
   ball.position.y = 0;
   batch(ball);
-  // Remove the flat ground contact shadow from the airborne ball.
-  for (const child of [...holder.children]) if (child !== ball) child.removeFromParent();
   const shield = group(world, 1.824, 1.239, -0.42);
   cylinder(shield, ink, 0, 0, 0, 0.687, 0.131, 0.687, 48).rotation.x = pi / 2;
   ring(shield, gold, 0, 0, 0.065, 0.654, 0.039);
@@ -215,9 +213,9 @@ function pitch(world, redraw) {
   batch(shield);
   batch(world);
   return ({ t, phase, kick, action, wide, mobile }) => {
-    const incoming = MathUtils.smoothstep(-phase, 0.199, 0.507);
+    const incoming = MathUtils.smoothstep(-phase, 0.261, 0.505);
     const shot = action < 1.16 ? Math.sin((pi * action) / 1.16) ** 3 : 0;
-    const zoom = Math.max(shot, incoming);
+    const zoom = Math.max(shot, incoming * 0.81);
     holder.position.set(
       -1.213 + zoom * ((mobile ? 0 : -wide * 0.204) + 1.213),
       -0.983 + 0.109 * Math.sin(t * 2.94) + zoom * 1.04 + kick * 0.198,

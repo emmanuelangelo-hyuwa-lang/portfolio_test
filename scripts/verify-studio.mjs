@@ -50,9 +50,19 @@ try {
   );
   const page = await open({ viewport: { width: 1440, height: 900 } });
   const stage = page.locator('.stage.rendered');
-  assert.equal(await page.locator('.stage.rendered').count(), 0);
-  await page.locator('.stage').hover();
   await stage.waitFor();
+  // The room should wake up without a pointer and the camera should be
+  // usable from the keyboard, even after a pause.
+  const lens = page.locator('[data-zoom]');
+  await lens.press('Enter');
+  await page.locator('.stage.following').waitFor();
+  assert.equal(await lens.getAttribute('aria-pressed'), 'true');
+  await page.locator('#pause-gravity').click();
+  await page.locator('.cover.still').waitFor();
+  await page.locator('[data-turn="0"]').click();
+  await page.locator('.stage.following').waitFor({ state: 'detached' });
+  assert.equal(await lens.getAttribute('aria-pressed'), 'false');
+  await page.locator('#pause-gravity').click();
   const initial = await pinPosition(page);
   assert.ok(initial);
   const bounds = await stage.boundingBox();
@@ -90,6 +100,10 @@ try {
   const phone = await open(mobile);
   await phone.locator('[data-turn="0"]').tap();
   await phone.locator('.stage.rendered').waitFor();
+  await phone.locator('[data-zoom]').tap();
+  await phone.locator('.stage.following').waitFor();
+  await phone.locator('[data-zoom]').tap();
+  await phone.locator('[data-pin=club]').waitFor();
   const resting = await pinPosition(phone);
   await checkAudio(phone);
   assert.equal(await pinPosition(phone), resting);

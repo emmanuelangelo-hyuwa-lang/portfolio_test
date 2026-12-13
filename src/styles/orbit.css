@@ -4,7 +4,7 @@
 .travelling .journey {
   display: block;
   position: relative;
-  height: 585svh;
+  height: 500svh;
   z-index: 8;
   --ink: #fffbeb;
   --hot: #ffae52;
@@ -13,6 +13,7 @@
   --glow: #f49b8a;
 }
 .travelling .cover {
+  overflow-anchor: none;
   scroll-margin-top: -1rem;
 }
 .travelling .skip:focus {

@@ -78,6 +78,12 @@ try {
   await check(page, 1);
   await page.mouse.wheel(0, -897);
   await check(page, 0);
+  // A short real wheel gesture should not strand the camera halfway through
+  // a transition. Small deltas can still accumulate and reverse.
+  await page.mouse.wheel(0, 295);
+  await check(page, 1);
+  await page.keyboard.press('PageUp');
+  await check(page, 0);
   await page.locator('.depart').click();
   await check(page, 1);
   await tryAction(page, 'Jump to collect a star', 'Jump!');
@@ -96,6 +102,14 @@ try {
   await page.locator('.reel.shooting').waitFor({ state: 'detached' });
   await navigate(page, 4);
   await tryAction(page, 'Turn the page', 'Debugging');
+  const leaf = page.locator('.actor-target');
+  await page.waitForTimeout(260);
+  await tryAction(page, 'Turn the page', 'Chess');
+  assert.equal(await leaf.locator('i').innerText(), 'Turn page');
+  await tryAction(page, 'Turn the page', 'Debugging');
+  await page.waitForTimeout(970);
+  assert.equal(await leaf.locator('i').innerText(), 'Turn back');
+  await tryAction(page, 'Turn the page', 'Chess');
   await navigate(page, 5);
   assert.ok(
     await page.locator('#studio').evaluate((el) => Math.abs(el.getBoundingClientRect().top) < 2),

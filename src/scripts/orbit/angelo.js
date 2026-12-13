@@ -228,6 +228,11 @@ export function angelo(parent) {
   ];
   return {
     actor,
+    body,
+    arms,
+    legs,
+    head,
+    eyes,
     pose({ i, u, arc, t, mx, my, wave, playing, ms, p, kit, kick }) {
       const [roll, yaw, turn, l, r, lh, rh, lk, rk] = poses[i].map((v, j) =>
         MathUtils.lerp(v, poses[i + 1][j], u),
@@ -237,7 +242,7 @@ export function angelo(parent) {
       const beat = music && playing ? Math.sin(ms * 0.0055) : Math.sin(t * 2.1);
       const uniform = sport ? kit + 1 : 0;
       outfits.forEach((piece, j) => (piece.visible = j === uniform));
-      phones.visible = music;
+      phones.visible = !sport && p < 3.56;
       body.rotation.set(
         (sport ? 0.201 : -0.066) + 0.03 * beat + arc * 0.21 - kick * 0.32,
         yaw + arc * 0.35 + kick * 0.47,
@@ -249,7 +254,7 @@ export function angelo(parent) {
         -0.074 + 0.04 * Math.sin(t * 1.6) + (music ? 0.107 * beat : 0),
       );
       eyes.scale.y = 1 - 0.951 * Math.max(0, Math.cos(t * 1.58 - 2)) ** 170;
-      pupils.position.set(mx * 0.028, -my * 0.012, 0);
+      pupils.position.set(mx * 0.012, -my * 0.007, 0);
       arms.forEach(({ shoulder, elbow, hand, tops, cuff }, j) => {
         const s = j ? 1 : -1;
         tops.forEach((piece, k) => (piece.visible = k === uniform));

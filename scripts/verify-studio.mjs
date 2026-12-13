@@ -176,7 +176,12 @@ try {
   await small.locator('[data-stop=books]').tap();
   await small.waitForTimeout(150);
   await small.touchscreen.tap(147, 403);
-  await small.waitForURL('**/chess-has-a-serious-problem');
+  // The preview build rewrites blog-host links to local article files.
+  await small.waitForURL((url) =>
+    ['/chess-has-a-serious-problem', '/articles/chess-has-a-serious-problem.html'].includes(
+      url.pathname,
+    ),
+  );
   assert.ok((await small.locator('.prose').first().innerText()).length > 300);
   await small.close();
   console.log('Touch tour, repeat entry, and opening an article by tapping a 3D book passed.');

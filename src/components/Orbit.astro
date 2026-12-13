@@ -1,5 +1,6 @@
 ---
 import { blogHost } from '../data/blog.mjs';
+import TypingReplay from './TypingReplay.astro';
 import '../styles/orbit.css';
 
 const acts = [
@@ -146,6 +147,30 @@ const acts = [
         )}
       </section>
     ))}
+    <TypingReplay />
+    <button class="match-print" aria-label="Enlarge my football photo" aria-haspopup="dialog" inert>
+      <img
+        src="/assets/projects/number-seven-480.webp"
+        width="480"
+        height="480"
+        alt=""
+        decoding="async"
+        fetchpriority="low"
+      />
+      <span aria-hidden="true">№ 07</span>
+    </button>
+    <dialog class="match-view" aria-label="On the ball">
+      <img
+        width="1200"
+        height="1199"
+        loading="lazy"
+        src="/assets/projects/number-seven-1200.webp"
+        alt="Emmanuel in the yellow number seven bib, running onto the ball"
+      />
+      <form method="dialog">
+        <button aria-label="Close football photo">×</button>
+      </form>
+    </dialog>
     <button class="actor-target" hidden aria-label="Wave to Angelo">
       <span class="invitation" aria-hidden="true">
         <svg

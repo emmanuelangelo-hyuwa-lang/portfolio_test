@@ -102,18 +102,18 @@ function dress(prop, index, state) {
     const enter = 1 - smooth(p, 0.318, 0.844);
     const zoom = smooth(p, 1.125, 1.572);
 
-    size = (mobile ? 1.11 : 1.085) * (1 - enter) * (1 + zoom * (mobile ? 2.48 : 2.785));
-    const x = lerp((mobile ? 0 : -0.213) * wide, 0.26 * size, zoom);
-    const lift = mobile ? 0.273 * state.height * (1 - zoom) : 0;
+    size = (mobile ? 0.935 : 0.85) * (1 - enter) * (1 + zoom * 2.3);
+    const x = lerp((mobile ? 0 : -0.197) * wide, 0, zoom);
+    const lift = (mobile ? 0.333 : 0.092) * state.height * (1 - zoom);
     prop.position.set(
       x,
-      drift + lift - 0.36 * zoom * size - enter * 0.864,
+      drift + lift + 0.75 * zoom * size - enter * 0.864,
       -2.121 * enter + zoom * 2.419,
     );
     prop.rotation.set(
-      0.063 * hold,
-      -0.23 * hold + enter * 1.46 + mx * 0.077 * hold,
-      -0.059 * hold - 0.56 * enter,
+      0.084 * hold,
+      0.19 * hold + enter * 1.46 + mx * 0.097 * hold,
+      -0.058 * hold - 0.56 * enter,
     );
     if (p >= 1.53) size = 0;
   } else if (index === 2) {
@@ -165,7 +165,8 @@ export function present(canvas, gl, redraw) {
   const tunnel = transit(scene);
   const wipe = pixels(scene);
   const cast = group(scene);
-  const { actor, pose } = angelo(cast);
+  const player = angelo(cast);
+  const { actor, pose } = player;
   const glide = glider(cast);
   const sets = worlds.map((build) => ({ prop: group(cast), build }));
   function prepare(index) {
@@ -191,8 +192,14 @@ export function present(canvas, gl, redraw) {
       const shot = { ...state, wide, kit, kick, height: span / size };
       cast.position.y = mobile ? -span * 0.129 : 0;
       cast.scale.setScalar(size);
+      const typing = p >= 0.725 && p <= 1.39;
+      if (!typing && actor.parent !== cast) {
+        cast.add(actor);
+        for (const leg of player.legs) leg.hip.visible = true;
+        for (const arm of player.arms) arm.hand.rotation.x = 0;
+      }
       direct(actor, shot);
-      if (actor.visible) pose(shot);
+      if (actor.visible || typing) pose(shot);
       rim.color.copy(colors[i]).lerp(colors[i + 1], u);
       glide(shot);
       tunnel(shot);
@@ -201,7 +208,14 @@ export function present(canvas, gl, redraw) {
         const settled = dress(set.prop, index, shot);
         if (!set.prop.visible) return;
         prepare(index);
-        set.run({ ...shot, settled, phase: p - index, action: action[index], turn: turn[index] });
+        set.run({
+          ...shot,
+          player: typing ? player : null,
+          settled,
+          phase: p - index,
+          action: action[index],
+          turn: turn[index],
+        });
       });
       renderer.render(scene, camera);
     },

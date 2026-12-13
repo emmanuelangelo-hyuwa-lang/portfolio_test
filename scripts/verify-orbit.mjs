@@ -87,19 +87,44 @@ try {
   await check(page, 0);
   await page.locator('.depart').click();
   await check(page, 1);
-  await tryAction(page, 'Jump to collect a star', 'Jump!');
-  await page.keyboard.press('ArrowRight');
+  const slider = page.locator('.pace input');
+  const replay = page.locator('[data-replay]');
+  assert.equal(await slider.inputValue(), '495');
+  assert.equal(await page.locator('[data-wpm]').innerText(), '108.9');
+  await slider.press('Home');
+  assert.equal(await page.locator('[data-wpm]').innerText(), '90.2');
+  await slider.press('ArrowRight');
+  assert.equal(await slider.inputValue(), '26');
+  await replay.click();
+  await page.waitForFunction(() => +document.querySelector('.pace input').value > 35);
+  await replay.click();
+  const stopped = await slider.inputValue();
+  await page.waitForTimeout(180);
+  assert.equal(await slider.inputValue(), stopped);
+  await slider.press('End');
+  assert.equal(await page.locator('[data-accuracy]').innerText(), '96.6% accuracy');
+  await navigate(page, 2);
   await check(page, 2);
   await tryAction(page, 'Flip on the piano', 'flips');
-  await page.locator('.start-track').click();
-  await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0);
-  assert.equal(await page.locator('.audio-cue').innerText(), 'Pause Melody');
-  // Playing the intro must not boot a second offscreen WebGL renderer.
   assert.equal(await page.locator('.stage.rendered,.stage.loading').count(), 0);
-  await page.locator('.audio-cue').click();
+  await page.locator('.start-track').click();
+  await page.locator('.stage.following').waitFor();
+  const melody = page.locator('.hero-actions [data-listen]');
+  assert.equal(await melody.innerText(), 'Cancel Melody');
+  await page.waitForTimeout(650);
+  assert.ok(await page.locator('#melody').evaluate((a) => a.paused && a.currentTime === 0));
+  await melody.click();
+  await page.waitForTimeout(1800);
+  assert.ok(await page.locator('#melody').evaluate((a) => a.paused && a.currentTime === 0));
+  await page.mouse.wheel(0, -897);
+  await check(page, 4);
   await page.locator('[data-pause-tour]').click();
   await page.locator('.reel.paused').waitFor();
   await navigate(page, 3);
+  await page.locator('.match-print').click();
+  await page.locator('.match-view[open] img').evaluate((img) => img.decode());
+  await page.keyboard.press('Escape');
+  await check(page, 3);
   await page.locator('[data-pause-tour]').click();
   await tryAction(page, 'Kick the ball and switch kits', 'yellow');
   await page.locator('.reel.shooting').waitFor({ state: 'detached' });
@@ -133,14 +158,9 @@ try {
     await phone.locator('.depart').tap();
     await check(phone, 1);
     if (illustrated) assert.equal(await phone.locator('.rolling').count(), 0);
-    else {
-      await phone.locator('.rolling').waitFor();
-      await phone.locator('.actor-target').tap();
-      await phone
-        .locator('[data-scene-update]')
-        .filter({ hasText: 'Jump!' })
-        .waitFor({ state: 'attached' });
-    }
+    else await phone.locator('.rolling').waitFor();
+    await phone.locator('.pace input').tap();
+    assert.ok(+(await phone.locator('.pace input').inputValue()) < 300);
     for (const i of [2, 3, 4]) await navigate(phone, i);
     await phone.locator('.line-up[aria-label=Writing] a').tap();
     await phone.locator('.posts a').first().waitFor();

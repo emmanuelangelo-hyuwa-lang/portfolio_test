@@ -81,7 +81,7 @@ export function transit(scene) {
   };
 }
 
-// A reversible pixel wipe covers the near plane while the camera passes the CRT.
+// A reversible pixel wipe covers the near plane as we dive into the terminal.
 export function pixels(scene) {
   const cols = 28,
     rows = 18;

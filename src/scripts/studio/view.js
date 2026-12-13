@@ -28,7 +28,7 @@ const shots = {
 const breathe = () =>
   globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
 
-export async function mount(stage, gl) {
+export async function mount(stage, gl, begin, cancelWalk) {
   const canvas = gl.canvas;
   const renderer = new WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
@@ -43,12 +43,13 @@ export async function mount(stage, gl) {
   const skies = [];
   const skyline = (dark) =>
     (skies[+dark] ??= image('/assets/studio/' + (dark ? 'night' : 'day') + '.webp'));
-  const [city, score, crest, club, cup] = await Promise.all([
+  const [city, score, crest, club, cup, player] = await Promise.all([
     skyline(night()),
     image('/assets/music/score-360.webp'),
     image('/assets/projects/club-crest.svg'),
     image('/assets/club-720.webp'),
     image('/assets/projects/cup-720.webp'),
+    image('/assets/projects/number-seven-480.webp'),
   ]);
   const {
     targets,
@@ -66,12 +67,14 @@ export async function mount(stage, gl) {
     crest,
     club,
     cup,
+    player,
   });
   await breathe();
   const audio = document.querySelector('#melody');
   const sheet = readScore(JSON.parse(audio?.dataset.notes ?? '[]'));
   const animate = resident(scene, chair, ball, screen, keyboard, sheet);
   let manual = false,
+    approaching = false,
     listening = false;
   const notes = sparks(keyboard);
   const desktop = screen.material.map;
@@ -138,7 +141,12 @@ export async function mount(stage, gl) {
         notes.update(performance.now());
       }
     }
-    const { position: focus, seated } = animate(elapsed, view[5], ms, station === 'piano');
+    const cue = approaching
+      ? audio.ended || !audio.currentTime
+        ? -55
+        : audio.currentTime * 1000
+      : undefined;
+    const { position: focus, seated } = animate(elapsed, view[5], ms, station === 'piano', cue);
 
     const [x, y, z, yaw, pitch, distance, height, width] = view;
     // Ease the camera in the same space as the desk and rug. Rotation still
@@ -176,6 +184,10 @@ export async function mount(stage, gl) {
     );
     camera.lookAt(cx, cy, cz);
     renderer.render(scene, camera);
+    if (approaching && !flight && seated === 1 && (!station || keyView === 1)) {
+      // Commit the seated frame before the audio clock and key events start.
+      begin();
+    }
     if (!station && !k && view !== lastProjected) {
       lastProjected = view;
       for (const [id, v] of Object.entries(anchors)) {
@@ -215,7 +227,7 @@ export async function mount(stage, gl) {
       !lost &&
       !document.hidden &&
       ((visible && magnification !== Number(following)) ||
-        (station === 'piano' && (keyView > 0 || !audio.paused) && !still()) ||
+        (station === 'piano' && (keyView > 0 || listening) && !still()) ||
         flight ||
         (notes.active && (station || visible)) ||
         (!station && visible && !still()))
@@ -226,7 +238,7 @@ export async function mount(stage, gl) {
     raf = 0;
     if (lost || document.hidden) return;
     let landed = false;
-    const overhead = station === 'piano' && !audio.paused && !still();
+    const overhead = station === 'piano' && listening && !still();
     // Cap idle rendering, but let camera transitions draw every step, including
     // the final frame after playback stops.
     if (
@@ -304,6 +316,7 @@ export async function mount(stage, gl) {
   const enter = cover.querySelector('[data-enter]');
   function fallback() {
     lost = true;
+    begin();
     dialog.close();
     follow(false);
     stage.classList.remove('rendered');
@@ -375,7 +388,11 @@ export async function mount(stage, gl) {
   wake();
   return {
     follow,
+    get atPiano() {
+      return listening;
+    },
     visit(name) {
+      if (name !== 'piano') cancelWalk();
       follow(false);
       magnification = 0;
       const first = !station;
@@ -462,6 +479,7 @@ export async function mount(stage, gl) {
       }
     },
     keys(active) {
+      if (active.size) cancelWalk();
       manual = active.size > 0;
       play(active);
       if (station === 'piano' && !still()) {
@@ -471,7 +489,10 @@ export async function mount(stage, gl) {
       }
       if (!lost && (station || visible)) draw();
     },
-    listen(playing) {
+    listen(playing, pending) {
+      approaching = pending && !lost;
+      if (pending && lost) return begin();
+      playing ||= approaching;
       if (playing) manual = false;
       // The user can return to Wide or keep Follow enabled independently.
       if (playing && !still() && !station && !following && !listening) {

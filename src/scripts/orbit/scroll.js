@@ -1,3 +1,5 @@
+import { timeline } from './typing.js';
+
 const root = document.documentElement;
 const track = document.querySelector('.journey');
 const reel = track.querySelector('.reel');
@@ -17,7 +19,7 @@ const field = reel.querySelector('.sparkle-field');
 const standin = reel.querySelector('.stand-in');
 const invitations = [
   ['Say hi!', 'Wave to Angelo'],
-  ['Jump!', 'Jump to collect a star'],
+  null,
   ['Do a flip!', 'Flip on the piano'],
   ['Shoot!', 'Kick the ball and switch kits'],
   ['Turn page', 'Turn the page'],
@@ -33,6 +35,14 @@ const audio = document.querySelector('#melody');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const motionControl = document.querySelector('#pause-gravity');
 const frames = ['hello', 'software', 'music', 'club', 'writing'];
+const pace = timeline(reel.querySelector('.pace'), request);
+const photo = reel.querySelector('.match-print');
+const enlarged = reel.querySelector('.match-view');
+photo.addEventListener('click', () => enlarged.showModal());
+enlarged.addEventListener('click', (e) => {
+  if (e.target === enlarged) enlarged.close();
+});
+enlarged.addEventListener('close', request);
 // Background, secondary gradient, horizon, ink, accent.
 const palettes = [
   ['#201843', '#6950cb', '#ef879a', '#fff7dd', '#ffb850'],
@@ -83,8 +93,10 @@ function changeChapter(n) {
   counter.textContent = '0' + (n + 1);
   if (n === 5) return;
   reel.dataset.frame = n;
-  actor.querySelector('i').textContent = n === 4 && turn[4] % 2 ? 'Turn back' : invitations[n][0];
-  actor.setAttribute('aria-label', invitations[n][1]);
+  if (invitations[n]) {
+    actor.querySelector('i').textContent = n === 4 && turn[4] % 2 ? 'Turn back' : invitations[n][0];
+    actor.setAttribute('aria-label', invitations[n][1]);
+  }
   // Keep only the active fallback in the network queue.
   if (!model) {
     const path = '/assets/orbit/' + frames[n];
@@ -98,7 +110,11 @@ function paint({ p, i, u, arc, mobile }) {
   const marks = [9, -21, 0, 20, -18.5, 0];
   const shift = mobile ? 0 : marks[i] + (marks[i + 1] - marks[i]) * u;
   const settled = 1 - smooth((Math.abs(n - p) - 0.142) / 0.211);
-  actor.inert = n === 5 || settled < 0.55;
+  pace.display(n === 1 ? settled : 0);
+  photo.inert = n !== 3 || settled < 0.55;
+  photo.style.opacity = n === 3 ? settled : 0;
+  photo.style.scale = String(0.62 + 0.38 * settled);
+  actor.inert = n === 5 || n === 1 || settled < 0.55;
   actor.style.opacity = settled;
   actor.style.visibility = actor.inert ? 'hidden' : 'visible';
   backdrops.forEach((layer, j) => {
@@ -184,7 +200,7 @@ let lastPosition = -1,
   pageProgress = 0;
 function update(now) {
   frame = 0;
-  if (!distance || document.hidden) return;
+  if (!distance || document.hidden || enlarged.open) return;
   if (
     shown &&
     position === goal &&
@@ -229,6 +245,8 @@ function update(now) {
     u,
     arc,
     t,
+    dt: paused ? 0 : dt,
+    pace: pace.tick(dt, paused),
     mx,
     my,
     wave,
@@ -393,6 +411,9 @@ function load() {
 function fit() {
   // A mobile address bar can resize mid-swipe without changing the track.
   if (width !== innerWidth || distance !== track.offsetHeight) cancelSettle();
+  if (shown && distance && track.offsetHeight && distance !== track.offsetHeight) {
+    window.scrollTo({ top: Math.round((track.offsetHeight * goal) / 5), behavior: 'instant' });
+  }
   distance = track.offsetHeight;
   width = innerWidth;
   height = innerHeight;
@@ -442,6 +463,7 @@ new MutationObserver(() => {
   reel.classList.toggle('paused', paused);
   pause.title = paused ? 'Play motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);
+  reel.querySelector('[data-replay]').disabled = paused;
   if (paused) {
     cancelSettle();
     pageProgress = turn[4] % 2;
@@ -463,7 +485,7 @@ function interact() {
   announce(
     [
       'Angelo waves back.',
-      'Jump!',
+      '',
       'Angelo flips over the keys.',
       turn[3] % 2
         ? 'A shot in the green jersey. Now wearing the yellow number 7 bib.'
@@ -496,25 +518,14 @@ reel.addEventListener('pointerleave', () => {
   x = y = 0;
 });
 window.addEventListener('keydown', (e) => {
-  if (!shown || !distance) return;
+  if (!shown || !distance || enlarged.open) return;
   cancelSettle();
   if (e.key === 'Escape') {
     skip(e);
     return;
   }
   if (e.altKey || e.metaKey || e.ctrlKey) return;
-  if (
-    e.code === 'Space' &&
-    active === 1 &&
-    !actor.inert &&
-    !paused &&
-    model &&
-    !e.target.closest('button,a')
-  ) {
-    e.preventDefault();
-    interact();
-    return;
-  }
+  if (e.target.matches('input[type=range]')) return;
   if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key)) {
     e.preventDefault();
     jump(active + (e.key.endsWith('Down') ? 1 : -1));

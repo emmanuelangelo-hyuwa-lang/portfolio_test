@@ -60,8 +60,11 @@ export function pianist(keyboard, arms, score, skin) {
   const wrist = new Vector3(),
     elbow = new Vector3(),
     shoulder = new Vector3();
-  const rest = [0.643, 0.568, 0.548, 0.566, 0.606];
-  const keysZ = (key) => (key.sharp ? 0.458 : 0.601);
+  const bend = new Vector3(),
+    axis = new Vector3();
+  const lengths = [0.263, 0.252, 0.262, 0.249, 0.244];
+  const rest = [0.591, 0.544, 0.528, 0.554, 0.573];
+  const keysZ = (key) => (key.sharp ? 0.451 : 0.584);
   const pose = (ms, amount, detail) => {
     const showing = detail || amount > 0;
     for (const arm of arms) arm.shoulder.visible = !showing;
@@ -80,9 +83,9 @@ export function pianist(keyboard, arms, score, skin) {
           lerp(current.wrist, next?.wrist ?? current.wrist, transition),
           amount,
         );
-        const y = 1.099 + 0.025 * Math.sin(transition * Math.PI) + 0.064 * (1 - amount);
+        const y = 1.059 + 0.034 * Math.sin(transition * Math.PI) + 0.081 * (1 - amount);
         const forward = lerp(current.forward, next?.forward ?? current.forward, transition);
-        const z = 0.828 - forward + 0.196 * (1 - amount);
+        const z = 0.785 - forward + 0.196 * (1 - amount);
         wrist.set(x, y, z);
         // The character faces -Z. Its local right arm is on the positive
         // keyboard side. Use the real shoulder sockets as the sleeve origins.
@@ -111,7 +114,7 @@ export function pianist(keyboard, arms, score, skin) {
         cuffs.segment(a, b, 0.089, '#fff5de');
         a.set(x, y, z + 0.034);
         b.set(x, y + 0.007, z - 0.116);
-        joints.segment(a, b, 0.147, skin, 0.067, 0.064);
+        joints.segment(a, b, 0.167, skin, 0.078, 0.067);
         for (let j = 0; j < 5; j++) {
           const digit = h ? j : 4 - j;
           const thumb = digit === 0;
@@ -120,12 +123,12 @@ export function pianist(keyboard, arms, score, skin) {
             after = next?.fingers[j];
           const key = note?.key;
           const across = j - 2;
-          const spread = lerp(current.spread, next?.spread ?? current.spread, transition);
-          const hoverX = x + across * spread;
-          const fromX = key?.x ?? current.wrist + across * current.spread;
+          const hoverX = x + across * 0.069;
+          const fromX = key?.x ?? current.wrist + across * Math.min(0.091, current.spread);
           const toX =
             after?.key.x ??
-            (next?.wrist ?? current.wrist) + across * (next?.spread ?? current.spread);
+            (next?.wrist ?? current.wrist) +
+              across * Math.min(0.091, next?.spread ?? current.spread);
           const press = note
             ? landing * (1 - lift) * (1 - ease(ms, note.end - 76, note.end - 38)) * amount
             : 0;
@@ -137,17 +140,23 @@ export function pianist(keyboard, arms, score, skin) {
           );
           const tx = lerp(hoverX, lerp(fromX, toX, transition), amount);
           const drop = after ? ease(ms, next.start - 55, next.start) * amount : 0;
-          const tipHeight = lerp(y - 0.047, keyTop + r * 0.87, press);
+          const tipHeight = lerp(y - 0.032, keyTop + r * 0.87, press);
           tip.set(
             tx,
             lerp(tipHeight, (after?.key.y ?? 0) + 0.0315 + r * 0.87, drop),
             target + 0.196 * (1 - amount),
           );
-          a.set(x + across * 0.054, y, z - (thumb ? 0.051 : 0.103));
-          knuckle.lerpVectors(a, tip, 0.43);
-          knuckle.y = y + 0.014 - 0.026 * press;
+          // Solve the hinge of two fixed-length links. Curl over nearby keys,
+          // open the hand for octaves and never elongate a finger to reach.
+          a.set(x + across * 0.064, y, z - (thumb ? 0.068 : 0.098));
+          const length = lengths[digit];
+          axis.subVectors(tip, a).clampLength(0, length);
+          tip.copy(a).add(axis);
+          const arch = Math.sqrt(Math.max(0, length * length - axis.lengthSq())) / 2;
+          axis.normalize();
+          bend.copy(up).addScaledVector(axis, -axis.y).normalize();
+          knuckle.lerpVectors(a, tip, 0.5).addScaledVector(bend, arch);
           b.lerpVectors(knuckle, tip, 0.52);
-          b.y += 0.018;
           joints.segment(a, knuckle, r * 1.09, skin, r);
           joints.segment(knuckle, b, r, skin, r * 0.87);
           joints.segment(b, tip, r * 0.94, skin, r * 0.88);

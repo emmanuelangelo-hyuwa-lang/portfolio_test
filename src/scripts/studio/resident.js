@@ -49,12 +49,12 @@ export function resident(scene, chair, ball, screen, keyboard, score) {
     hold = 0,
     clock = 0;
   const focus = { position: actor.position, seated: 0 };
-  return (elapsed, distance, ms, detail) => {
+  return (elapsed, distance, ms, detail, cue) => {
     const dt = elapsed - last;
     last = elapsed;
-    const performing = ms >= 0;
+    const performing = ms >= 0 || cue !== undefined;
     if (performing) {
-      clock = ms;
+      clock = cue ?? ms;
       hold = 0.93;
     } else hold = Math.max(0, hold - dt);
     // Keep the idle pose as the return point. Reversing mid-walk or

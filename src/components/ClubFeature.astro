@@ -12,6 +12,16 @@ const { heading: Heading = 'h3' } = Astro.props;
         <a href="https://www.instagram.com/shiroishi_photo/">@shiroishi_photo</a>
       </figcaption>
     </figure>
+    <figure data-plate="player" class="on-ball">
+      <img
+        src="/assets/projects/number-seven-480.webp"
+        width="480"
+        height="480"
+        loading="lazy"
+        alt="Emmanuel chasing the ball in the yellow number seven bib"
+      />
+      <figcaption>Me on the ball · No. 7</figcaption>
+    </figure>
     <figure data-plate="crest" class="crest">
       <img
         src="/assets/projects/club-crest.svg"
@@ -24,6 +34,9 @@ const { heading: Heading = 'h3' } = Astro.props;
     <div class="switcher" hidden>
       <button data-show="match" aria-pressed="true">
         Match day
+      </button>
+      <button data-show="player" aria-pressed="false">
+        On the ball
       </button>
       <button data-show="crest" aria-pressed="false">
         Club identity

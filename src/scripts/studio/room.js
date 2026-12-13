@@ -285,12 +285,17 @@ function workstation(parent, art) {
   }
   // A framed club pennant using the original gold artwork.
   const frame = group(wall, -1.621, 3.01, 0.07);
-  const emblem = group(frame);
-  emblem.scale.setScalar(0.85);
+  const emblem = group(frame, 0.406, 0, 0);
+  emblem.scale.setScalar(0.76);
   box(emblem, walnut, 0, 0, 0, 1.13, 1.43, 0.104, 0.018);
   box(emblem, ivory, 0, 0, 0.056, 1.041, 1.34, 0.019);
   box(emblem, '#143f34', 0, 0, 0.068, 0.911, 1.21, 0.01);
   print(emblem, art.crest, 0, 0, 0.077, 0.734, 0.864);
+  const player = group(frame, -0.49, -0.027, 0.081);
+  player.rotation.z = 0.098;
+  box(player, ivory, 0, 0, 0, 0.91, 1.004, 0.029, 0.009);
+  print(player, art.player, 0, 0.04, 0.016, 0.84, 0.84);
+  sphere(player, '#f9ac23', 0, 0.46, 0.042, 0.044);
 
   [art.club, art.cup].forEach((texture, i) => {
     const card = group(frame, i ? 0.48 : -0.46, -0.948, 0.04 + i * 0.083);

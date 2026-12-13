@@ -56,11 +56,12 @@ function fingering(rows, right) {
     last = wrist;
   }
   for (const { start, tones } of chords) {
-    // The closing bass chord spans two octaves. Roll across its two
-    // registers while all of its notes ring for their written duration.
-    if (tones.at(-1).key.x - tones[0].key.x > 0.85) {
-      add(start, tones.slice(0, 3));
-      add(start + 162, tones.slice(2));
+    // A tenth and the closing two-octave chord exceed this hand's reach.
+    // Move the wrist across once, sustaining the bass in the score.
+    if (tones.at(-1).key.x - tones[0].key.x > unit * 7 + 0.001) {
+      const split = Math.floor(tones.length / 2);
+      add(start, tones.slice(0, split));
+      add(start + 162, tones.slice(split));
     } else add(start, tones);
   }
   return cues;

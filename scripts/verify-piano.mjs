@@ -22,7 +22,7 @@ for (let ms = 0; ms < 53000; ms += 13) compare(ms);
 for (const ms of [49091, 33409, 34100, 0, 22044, 40000, 21000, 51100, -1]) compare(ms);
 
 // Inspect the actual instanced fingertip transforms at each attack, including
-// repeated notes and the second register of the final rolled bass chord.
+// repeated notes and each register of the rolled bass chords.
 const hits = new Set();
 for (const [h, hand] of track.hands.entries())
   for (const cue of hand) {
@@ -46,6 +46,24 @@ for (const [note, start, end] of notes) {
     hits.has(note + '/' + end) ||
       notes.some(([n, a, b]) => n === note && start === a && b > end && hits.has(n + '/' + b)),
   );
+}
+// Each finger has three rendered segments. Their long-axis scales must
+// remain constant during a press, a wrist shift, and the widest reaches.
+const dimensions = new Map();
+for (let ms = -55; ms <= 52000; ms += 17) {
+  pose(ms, 1, true);
+  for (const hand of [0, 1])
+    for (let digit = 0; digit < 5; digit++)
+      for (let part = 0; part < 3; part++) {
+        const index = hand * 23 + 3 + 4 * digit + part;
+        joints.getMatrixAt(index, matrix);
+        const length = tip.setFromMatrixColumn(matrix, 1).length();
+        if (!dimensions.has(index)) dimensions.set(index, length);
+        assert.ok(
+          Math.abs(length - dimensions.get(index)) < 1e-6,
+          'Finger changed length at ' + ms,
+        );
+      }
 }
 pose(0, 0, false);
 assert.ok(arms.every((arm) => arm.shoulder.visible));

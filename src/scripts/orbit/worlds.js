@@ -1,11 +1,10 @@
 import { notebook } from './notebook.js';
-import { arcade } from './arcade.js';
+import { keyboard } from './keyboard.js';
 import { group, box, cylinder, ring, pi, print, batch, tube, sphere, star, mesh } from './forms.js';
 import { TorusGeometry, MathUtils } from 'three';
 import { football, image } from '../studio/objects.js';
 
 const ink = '#191735',
-  green = '#17695d',
   gold = '#ff9828',
   melon = '#fe5239',
   ivory = '#fff5df',
@@ -42,68 +41,6 @@ function cosmos(world) {
       'ZXY',
     );
     sunshine.rotation.set(0.13, t * 0.66, 0.22);
-  };
-}
-
-function computer(world) {
-  const crt = group(world, 0, 0.316, 0);
-  box(crt, '#5b40bf', 0, 0, -0.226, 3.71, 2.45, 1.76, 0.33);
-  box(crt, '#a197ff', 0, 0, 0.485, 3.79, 2.53, 0.761, 0.246);
-  box(crt, ink, -0.26, 0.04, 0.857, 2.898, 2.11, 0.113, 0.134);
-  box(crt, '#302b52', -0.26, 0.04, 0.926, 2.779, 2.004, 0.092, 0.119);
-  const { tex, draw } = arcade();
-  print(crt, tex, -0.26, 0.04, 0.975, 2.653, 1.867);
-  for (let j = 0; j < 2; j++) {
-    const dial = group(crt, 1.454, 0.68 - j * 0.524, 0.89);
-    cylinder(dial, j ? ivory : gold, 0, 0, 0, 0.199, 0.172).rotation.x = pi / 2;
-    box(dial, ink, 0, 0, 0.101, 0.042, 0.243, 0.032, 0.011).rotation.z = j ? 0.56 : -1;
-  }
-  for (let j = 0; j < 5; j++)
-    box(crt, ink, 1.454, -0.374 - j * 0.105, 0.878, 0.421, 0.049, 0.039, 0.016);
-  box(crt, ink, 0, -1.301, -0.014, 2.88, 0.155, 1.35, 0.049);
-  const board = group(crt, 0, -1.264, 1.683);
-  board.rotation.x = 0.239;
-  box(board, ivory, 0, 0, 0, 3.43, 0.153, 0.982, 0.071);
-  for (let i = 0; i < 13; i++)
-    for (let j = 0; j < 4; j++) {
-      if (j === 3 && i > 2 && i < 10) continue;
-      box(
-        board,
-        i === 0 ? melon : i === 12 ? gold : '#ceb8ff',
-        (i - 6) * 0.246,
-        0.107,
-        (j - 1.5) * 0.216,
-        0.216,
-        0.105,
-        0.192,
-        0.024,
-      );
-    }
-  box(board, ink, 0, 0.107, 0.326, 1.661, 0.105, 0.192, 0.021);
-  for (let i = 0; i < 5; i++)
-    box(crt, ink, 1.858, -0.38 + i * 0.146, -0.47, 0.028, 0.072, 0.684, 0.012);
-  for (const s of [-1, 1]) {
-    const bracket = group(world, s * 2.334, 0.56, 0.424);
-    for (const n of [-1, 1])
-      box(
-        bracket,
-        s === 1 ? melon : green,
-        0,
-        n * 0.155,
-        0,
-        0.141,
-        0.549,
-        0.125,
-        0.052,
-      ).rotation.z = s * n * 0.83;
-  }
-  batch(board);
-  batch(crt);
-  batch(world);
-  return (state) => {
-    draw(state);
-    crt.rotation.x = (0.153 + 0.029 * Math.sin(state.t)) * state.settled;
-    board.position.y = -1.264 - Math.max(0, 1 - state.action / 0.22) * 0.179;
   };
 }
 
@@ -234,4 +171,4 @@ function pitch(world, redraw) {
   };
 }
 
-export const worlds = [cosmos, computer, score, pitch, notebook];
+export const worlds = [cosmos, keyboard, score, pitch, notebook];

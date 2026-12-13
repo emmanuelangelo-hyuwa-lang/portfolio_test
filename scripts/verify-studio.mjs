@@ -33,10 +33,15 @@ async function open(options = {}, disableGL = false) {
 async function pinPosition(page) {
   return page.locator('[data-pin=club]').evaluate((el) => el.style.left);
 }
-async function checkAudio(page) {
+async function checkAudio(page, walks = false) {
   const audio = page.locator('#melody');
   assert.ok(await audio.evaluate((el) => el.paused));
   await page.locator('[data-pin=piano]').click();
+  if (walks) {
+    await page.waitForTimeout(1150);
+    assert.ok(await audio.evaluate((el) => el.paused && el.currentTime === 0));
+    assert.equal(await page.locator('.hero-actions [data-listen]').innerText(), 'Cancel Melody');
+  }
   await page.waitForFunction(() => document.querySelector('#melody').currentTime > 0.15);
   assert.equal(await page.locator('.hero-actions [data-listen]').innerText(), 'Pause Melody');
   assert.ok(
@@ -84,7 +89,7 @@ try {
   await page.mouse.click(...point(0.449, 0.341));
   await dark;
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await checkAudio(page);
+  await checkAudio(page, true);
   await page.locator('.stage.following').waitFor();
   assert.equal(await lens.getAttribute('aria-pressed'), 'true');
   await page.waitForFunction(() => document.querySelector('#melody').currentTime > 2.6);

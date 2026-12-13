@@ -1,0 +1,41 @@
+---
+import history from '../data/typing.json';
+const { window: sample, points } = history;
+const count = points.length - 1 + sample;
+---
+
+<div class="pace" role="group" aria-label="My Monkeytype history" inert>
+  <div class="pace-head">
+    <strong>
+      <span data-wpm>{points.at(-1)[1]}</span> <small>WPM</small>
+    </strong>
+    <span data-period></span>
+    <button type="button" data-replay>
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M5 2 L18 10 5 18 Z" />
+      </svg>
+      <span>Replay {count} tests</span>
+    </button>
+  </div>
+  <div class="pace-plot">
+    <svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+      <path class="pace-grid" d="M0 13H600M0 40H600M0 67H600" />
+      <polyline fill="none" />
+    </svg>
+    <div class="pace-progress"></div>
+    <span class="pace-point"></span>
+    <input
+      type="range"
+      min={sample}
+      max={count}
+      value={count}
+      aria-label="Typing history by test number"
+      aria-describedby="pace-note"
+    />
+  </div>
+  <div class="pace-caption" id="pace-note">
+    <span>{sample}-test average</span>
+    <span data-accuracy></span>
+    <i>Drag to rewind</i>
+  </div>
+</div>

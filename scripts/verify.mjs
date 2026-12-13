@@ -142,7 +142,7 @@ try {
   const page = await browser.newPage();
   await page.goto(main);
   await page.locator('.skip-tour').click();
-  await page.locator('.reel').waitFor({state:'hidden'});
+  await page.locator('.reel').waitFor({ state: 'hidden' });
   await page.locator('[data-theme-toggle]').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.reload();
@@ -162,6 +162,8 @@ try {
   assert.equal(page.url(), blog + '/' + posts[0].slug);
   await page.locator('header .brand').click();
   assert.equal(page.url(), main + '/');
+  await page.getByRole('button', { name: 'On the ball' }).click();
+  await page.locator('[data-plate=player] img').evaluate((img) => img.decode());
   await page.getByRole('button', { name: 'Club identity' }).click();
   assert.ok(await page.locator('[data-plate=crest]').isVisible());
   assert.equal(

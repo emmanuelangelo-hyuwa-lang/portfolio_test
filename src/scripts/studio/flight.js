@@ -115,6 +115,6 @@ export function tour(model, audio, canvas) {
   });
   return () => {
     dialog.showModal();
-    go(stops[audio.paused ? 0 : 1]);
+    go(stops[model.atPiano ? 1 : 0]);
   };
 }

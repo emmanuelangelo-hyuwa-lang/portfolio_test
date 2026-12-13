@@ -59,6 +59,26 @@ createServer(async (req, res) => {
         .toString()
         .replaceAll('href="https://blog.hyuwa.dev/', 'href="http://localhost:' + (port + 1) + '/')
         .replaceAll('href="https://www.hyuwa.dev/', 'href="http://localhost:' + port + '/');
+    // Browsers use single byte ranges to seek through the recording.
+    if (extname(target) === '.mp3') {
+      res.setHeader('Accept-Ranges', 'bytes');
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+      if (range) {
+        const start = Number(range[1]);
+        const end = Math.min(data.length - 1, Number(range[2] || data.length - 1));
+        if (start > end) {
+          res.writeHead(416, { 'Content-Range': 'bytes */' + data.length });
+          return res.end();
+        }
+        res.writeHead(206, {
+          'Content-Type': types['.mp3'],
+          'Content-Length': end - start + 1,
+          'Content-Range': 'bytes ' + start + '-' + end + '/' + data.length,
+        });
+        return res.end(data.subarray(start, end + 1));
+      }
+      res.setHeader('Content-Length', data.length);
+    }
     res.writeHead(200, { 'Content-Type': types[extname(target)] ?? 'application/octet-stream' });
     res.end(data);
   } catch {

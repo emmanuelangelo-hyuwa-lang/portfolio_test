@@ -72,37 +72,80 @@ import { notes } from '../data/melody.mjs';
   const audio = document.querySelector('#melody');
   const buttons = document.querySelectorAll('[data-listen]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let model;
+  let model,
+    pending = false,
+    needsTap = false;
+  const still = () => motion.matches || stage.closest('.cover').classList.contains('still');
   function sync() {
     const playing = !audio.paused;
-    model?.listen(playing);
-    const label = (playing ? 'Pause' : 'Play') + ' Melody';
+    if (playing) pending = false;
+    model?.listen(playing, pending);
+    const label =
+      (needsTap ? 'Start' : pending ? 'Cancel' : playing ? 'Pause' : 'Play') + ' Melody';
     for (const button of buttons) {
       button.classList.toggle('playing', playing);
       button.querySelector('span').textContent = label;
       if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', label);
     }
   }
+  function cancelWalk() {
+    if (!pending) return;
+    needsTap = false;
+    pending = false;
+    sync();
+  }
+  async function begin() {
+    if (!pending || needsTap) return;
+    pending = false;
+    try {
+      await audio.play();
+    } catch (error) {
+      // Some browsers require another gesture after the walk. Keep the hands
+      // at the piano so a tap can start playback directly, without a new walk.
+      if (error.name === 'NotAllowedError') needsTap = pending = true;
+      else if (error.name !== 'AbortError') document.getElementById('listen-error').hidden = false;
+      sync();
+    }
+  }
+  function motionChanged() {
+    if (pending && still()) begin();
+    sync();
+  }
   for (const button of buttons) {
     button.hidden = false;
     button.addEventListener('click', async () => {
-      if (!audio.paused) {
-        audio.pause();
-        return;
+      if (needsTap) {
+        needsTap = false;
+        return begin();
       }
-      try {
-        await audio.play();
-      } catch (error) {
-        if (error.name !== 'AbortError') document.getElementById('listen-error').hidden = false;
+      if (pending) return cancelWalk();
+      if (!audio.paused) return audio.pause();
+      document.getElementById('listen-error').hidden = true;
+      pending = true;
+      if (!enabled || still()) return begin();
+      if (button.closest('.reel')) {
+        document.querySelector('.skip-tour').click();
+        document.querySelector('.hero-actions [data-listen]').focus({ preventScroll: true });
       }
+      // Buffer during the walk. Only the seated pose can start the recording.
+      audio.preload = 'auto';
+      sync();
+      await load();
+      if (!model) begin();
     });
   }
   audio.addEventListener('play', sync);
   audio.addEventListener('pause', sync);
-  document.querySelector('#pause-gravity').addEventListener('click', () => queueMicrotask(sync));
-  motion.addEventListener('change', sync);
+  document.querySelector('[data-name]').addEventListener('click', cancelWalk);
+  document
+    .querySelector('#pause-gravity')
+    .addEventListener('click', () => queueMicrotask(motionChanged));
+  motion.addEventListener('change', motionChanged);
   document.addEventListener('visibilitychange', sync);
-  window.addEventListener('pagehide', () => audio.pause());
+  window.addEventListener('pagehide', () => {
+    cancelWalk();
+    audio.pause();
+  });
 
   async function start() {
     stage.classList.add('loading');
@@ -113,7 +156,7 @@ import { notes } from '../data/melody.mjs';
       powerPreference: 'low-power',
     });
     if (!gl) return;
-    model = await mount(stage, gl);
+    model = await mount(stage, gl, begin, cancelWalk);
     launch = tour(model, audio, canvas);
     sync();
   }
@@ -158,10 +201,6 @@ import { notes } from '../data/melody.mjs';
     });
     studio.addEventListener('pointermove', load, { once: true });
     studio.addEventListener('focusin', load, { once: true });
-    // The intro shares this recording. It doesn't need the room renderer.
-    audio.addEventListener('play', () => {
-      if (stage.getBoundingClientRect().top < innerHeight && !motion.matches) load();
-    });
     for (const button of tools.querySelectorAll('button')) {
       button.addEventListener('click', async () => {
         await load();

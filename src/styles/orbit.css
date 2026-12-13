@@ -699,13 +699,6 @@
   width: min(29vw, 44vh);
   height: 47%;
 }
-.reel[data-frame='1'] .actor-target {
-  left: 26%;
-  top: 46%;
-  width: min(32vw, 54vh);
-  height: 35%;
-  border-radius: 10%;
-}
 .reel[data-frame='2'] .actor-target {
   top: 62%;
   left: calc(50% + var(--surf, 0px));
@@ -745,13 +738,6 @@
 }
 .actor-target:hover .invitation {
   transform: rotate(-6deg) scale(1.09);
-}
-.reel[data-frame='1'] .invitation {
-  top: -40%;
-  left: 55%;
-}
-.reel[data-frame='1'] .invitation svg {
-  transform: rotate(-45deg) translateY(30%);
 }
 .reel[data-frame='3'] .invitation {
   left: -57%;
@@ -891,14 +877,6 @@
     width: 46vw;
     height: 27%;
   }
-  .reel[data-frame='1'] .actor-target {
-    top: 33%;
-    width: 61vw;
-    height: 24%;
-  }
-  .reel .act-1 {
-    top: 73%;
-  }
   .reel[data-frame='2'] .actor-target {
     left: calc(50% + var(--surf, 0px));
     width: 32vw;
@@ -1009,5 +987,235 @@
   }
   .reel .act-2 h2 {
     font-size: 11.4svh;
+  }
+}
+
+/* The graph is a native slider. The path and playhead share the same scale. */
+.pace {
+  position: absolute;
+  top: 68%;
+  left: 29%;
+  width: min(38vw, 64svh);
+  transform: translateX(-50%);
+  font: 560 clamp(11px, 1vw, 15px)/1.1 var(--sans);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pace[inert] {
+  visibility: hidden;
+}
+.pace-head,
+.pace-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pace-head strong {
+  font: 900 clamp(21px, min(3vw, 4.5svh), 52px)/1 var(--sans);
+  letter-spacing: -0.06em;
+}
+.pace-head small {
+  font: 700 max(10px, 0.4em) var(--mono);
+  letter-spacing: -0.03em;
+}
+.pace-head [data-period] {
+  font-family: var(--mono);
+}
+.reel .pace button {
+  background: var(--ink);
+  color: #fff6d7;
+  font-size: inherit;
+  gap: 0.42em;
+  padding: 0.66em 1em;
+  border-radius: 99px;
+  transition: transform 0.2s;
+}
+.reel .pace button:hover {
+  transform: translateY(-2px);
+}
+.reel .pace button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pace-plot {
+  position: relative;
+  height: clamp(36px, 7.2svh, 95px);
+  margin: 0.42em 0;
+}
+.pace-plot svg,
+.pace-plot input {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+.pace-plot input {
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  width: calc(100% + 16px);
+  left: -8px;
+}
+.pace-plot:focus-within {
+  outline: 2px solid;
+  outline-offset: 5px;
+}
+.pace-plot path,
+.pace-plot polyline {
+  stroke: currentColor;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.pace-plot polyline {
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.pace-grid {
+  stroke-dasharray: 3 5;
+  opacity: 0.29;
+}
+.pace-progress {
+  position: absolute;
+  left: var(--at);
+  top: 0;
+  height: 100%;
+  border-left: 1px dashed currentColor;
+}
+.pace-point {
+  width: 1.12em;
+  aspect-ratio: 1;
+  position: absolute;
+  left: var(--at);
+  top: var(--high);
+  transform: translate(-50%, -50%);
+  background: #ef5033;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fff4af9c;
+}
+.pace-caption i {
+  font: italic 400 1.52em/1 var(--serif);
+  transform: rotate(-4deg);
+}
+@media (max-aspect-ratio: 1/1) {
+  .pace {
+    left: 50%;
+    width: min(85vw, 55svh);
+    top: 46%;
+    font-size: clamp(10px, 1.6svh, 14px);
+  }
+  .pace-plot {
+    height: 5.8svh;
+  }
+  .reel .act-1 {
+    top: 74%;
+  }
+}
+@media (max-height: 590px) {
+  .pace {
+    font-size: 10px;
+    top: 65%;
+  }
+  .pace-plot {
+    height: 7svh;
+    margin: 3px 0;
+  }
+  .pace-caption i {
+    font-size: 1.23em;
+  }
+  .reel .pace button {
+    padding: 4px 7px;
+  }
+  .pace-head strong {
+    font-size: 18px;
+  }
+}
+@media (max-height: 590px) and (max-aspect-ratio: 1/1) {
+  .pace {
+    top: 44%;
+  }
+}
+
+.reel .match-print {
+  position: absolute;
+  top: 36%;
+  left: 52%;
+  translate: -50% -50%;
+  rotate: -10deg;
+  width: min(12vw, 18svh);
+  padding: min(0.53vw, 0.8svh);
+  display: grid;
+  gap: 0.2em;
+  background: #fff7e0;
+  box-shadow: 0 0.6em 1.5em #0e34294a;
+  color: #064934;
+  font: italic 400 min(1.7vw, 2.5svh)/1 var(--serif);
+  transition:
+    rotate 0.26s,
+    scale 0.26s;
+}
+.reel .match-print[inert] {
+  visibility: hidden;
+}
+.match-print::before {
+  content: '';
+  position: absolute;
+  background: #f8ce60e8;
+  width: 38%;
+  height: 9%;
+  top: -6%;
+  left: 27%;
+  transform: rotate(14deg);
+}
+.match-print img,
+.match-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.reel .match-print:hover {
+  rotate: -2deg;
+  scale: 1.12 !important;
+}
+.reel.shooting .match-print {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.match-view {
+  width: min(86vw, 80svh, 950px);
+  padding: clamp(7px, 1vw, 16px);
+  margin: auto;
+  color: #fff7e0;
+  background: #fff7e0;
+  border: 0;
+  rotate: -1deg;
+}
+.match-view::backdrop {
+  background: #06231ce0;
+}
+html:has(.match-view[open]) {
+  overflow: hidden;
+}
+.reel .match-view button {
+  position: absolute;
+  right: 3%;
+  top: 3%;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  border-radius: 50%;
+  background: #133e32;
+}
+@media (max-aspect-ratio: 1/1) {
+  .reel .match-print {
+    width: min(25vw, 14svh);
+    left: 18%;
+    top: 50%;
+    padding: 1.1vw;
+    font-size: min(4vw, 2.4svh);
   }
 }

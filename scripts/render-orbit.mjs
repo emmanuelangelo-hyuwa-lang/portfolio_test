@@ -33,6 +33,7 @@ try {
           u: 0,
           arc: 0,
           t: [0.06, 0.84, 0.36, 0.4, 0.19][i],
+          dt: i === 1 ? 2.14 : 0,
           mx: 0,
           my: 0,
           wave: 0,
@@ -58,6 +59,7 @@ try {
     return files;
   });
   for (const [name, base64] of Object.entries(posters)) {
+    if (process.env.SCENE && name.split('-')[0] !== process.env.SCENE) continue;
     const bytes = Buffer.from(base64, 'base64');
     if (bytes.toString('ascii', 8, 12) !== 'WEBP' || bytes.length < 9000)
       throw Error('Unexpected render for ' + name);
